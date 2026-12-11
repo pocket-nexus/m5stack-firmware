@@ -208,13 +208,24 @@ function mirrored(flat: f64[]): f64[] {
   return out;
 }
 
-/** The arch from angle index `from` to `to` of `steps` (0 = left end). */
-function archPoints(out: f64[], from: i32, to: i32, steps: i32): void {
+/** `head`, then the arch from angle index `from` to `to` of `steps` (0 = left
+ *  end), then `tail`, as a new array. The function builds and returns its own
+ *  array: an AOT build copies an array argument, so pushing into a parameter
+ *  would leave the caller's array empty there. */
+function archChain(head: f64[], from: i32, to: i32, steps: i32, tail: f64[]): f64[] {
+  const out: f64[] = [];
+  for (let i: i32 = 0; i < len(head); i++) {
+    push(out, head[i]);
+  }
   for (let i: i32 = from; i <= to; i++) {
     const t = 3.141592653589793 * f64(i) / f64(steps);
     push(out, ARCH_CX - ARCH_RX * cos(t));
     push(out, ARCH_CY - ARCH_RY * sin(t));
   }
+  for (let i: i32 = 0; i < len(tail); i++) {
+    push(out, tail[i]);
+  }
+  return out;
 }
 
 /** The ramp centre line offset by `d` to its left, mitred (layout.ts RAMP). */
@@ -265,14 +276,9 @@ export function build(): void {
   dio.nudges(NUDGE_GAIN, NUDGE_THRESHOLD, NUDGE_COOLDOWN);
 
   // ---- walls: the arch in two chains, the lane, the funnel, the floor -------
-  const left: f64[] = [LEFT_X, FLOOR_Y + 4.0];
-  archPoints(left, 0, 24, 48);
-  rail(left, RAIL_R, RAIL_RESTITUTION);
-  const right: f64[] = [];
-  archPoints(right, 24, 48, 48);
-  push(right, LANE_OUTER_X);
-  push(right, FLOOR_Y + 4.0);
-  rail(right, RAIL_R, RAIL_RESTITUTION);
+  const none: f64[] = [];
+  rail(archChain([LEFT_X, FLOOR_Y + 4.0], 0, 24, 48, none), RAIL_R, RAIL_RESTITUTION);
+  rail(archChain(none, 24, 48, 48, [LANE_OUTER_X, FLOOR_Y + 4.0]), RAIL_R, RAIL_RESTITUTION);
   rail([LANE_INNER_X, LANE_TOP_Y, LANE_INNER_X, FLOOR_Y + 4.0], 2.5, RAIL_RESTITUTION);
   rail([LEFT_X, FUNNEL_Y, DRAIN_X0, DRAIN_Y], 2.5, RAIL_RESTITUTION);
   rail([mx(LEFT_X), FUNNEL_Y, mx(DRAIN_X0), DRAIN_Y], 2.5, RAIL_RESTITUTION);
