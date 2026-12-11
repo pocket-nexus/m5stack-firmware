@@ -75,3 +75,13 @@ bool m5_stopwatch_display_wait_refresh(uint32_t timeout_ms, int64_t *start_us,
   portEXIT_CRITICAL(&s_lock);
   return *period_us != 0;
 }
+
+bool m5_stopwatch_display_last_refresh(int64_t *start_us, uint32_t *period_us) {
+  if (!s_edge || !start_us || !period_us)
+    return false;
+  portENTER_CRITICAL(&s_lock);
+  *start_us = s_start_us;
+  *period_us = s_period_us;
+  portEXIT_CRITICAL(&s_lock);
+  return *period_us != 0;
+}

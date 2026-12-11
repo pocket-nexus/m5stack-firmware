@@ -100,6 +100,11 @@ esp_err_t m5_stopwatch_display_set_brightness(uint8_t percent);
 bool m5_stopwatch_display_wait_refresh(uint32_t timeout_ms, int64_t *start_us,
                                        uint32_t *period_us);
 
+/* The latest edge without waiting, and without taking it from a task that
+ * waits in m5_stopwatch_display_wait_refresh. Returns false before two
+ * edges were seen. Any task may call it. */
+bool m5_stopwatch_display_last_refresh(int64_t *start_us, uint32_t *period_us);
+
 /* ------------------------------- Power ---------------------------------- */
 
 typedef struct {

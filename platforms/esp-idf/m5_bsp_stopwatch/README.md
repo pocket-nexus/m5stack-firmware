@@ -110,8 +110,11 @@ its 466 rows and stays high for the blanking interval. Measured: a period of
 16.88 ms (59.3 Hz), high for 1.1 ms. `m5_stopwatch_display_wait_refresh`
 blocks until the next rising edge and returns the `esp_timer` time of that
 edge and the period between the last two edges; it returns false without an
-edge within the timeout. One task may wait at a time. `src/refresh.c` takes
-the time in a GPIO interrupt.
+edge within the timeout. One task may wait at a time.
+`m5_stopwatch_display_last_refresh` returns the latest edge and period
+without waiting and without taking the edge from the waiting task, so other
+tasks can schedule against the refresh. `src/refresh.c` takes the time in a
+GPIO interrupt.
 
 Column offset: the factory firmware drives a 468 x 466 window at memory column
 6 (M5StopWatch-UserDemo `main/hal/hal_display.cpp` lines 105-107:
