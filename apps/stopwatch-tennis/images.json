@@ -1,0 +1,368 @@
+{
+  "kit/ball_L0_0.png": {
+    "psm": 5
+  },
+  "kit/ball_L0_1.png": {
+    "psm": 5
+  },
+  "kit/ball_L0_2.png": {
+    "psm": 5
+  },
+  "kit/ball_L0_3.png": {
+    "psm": 5
+  },
+  "kit/ball_L1_0.png": {
+    "psm": 5
+  },
+  "kit/ball_L1_1.png": {
+    "psm": 5
+  },
+  "kit/ball_L1_2.png": {
+    "psm": 5
+  },
+  "kit/ball_L1_3.png": {
+    "psm": 5
+  },
+  "kit/ball_L2_0.png": {
+    "psm": 5
+  },
+  "kit/ball_L2_1.png": {
+    "psm": 5
+  },
+  "kit/ball_L2_2.png": {
+    "psm": 5
+  },
+  "kit/ball_L2_3.png": {
+    "psm": 5
+  },
+  "kit/ball_L3_0.png": {
+    "psm": 5
+  },
+  "kit/ball_L3_1.png": {
+    "psm": 5
+  },
+  "kit/ball_L3_2.png": {
+    "psm": 5
+  },
+  "kit/ball_L3_3.png": {
+    "psm": 5
+  },
+  "kit/ball_L4_0.png": {
+    "psm": 5
+  },
+  "kit/ball_L4_1.png": {
+    "psm": 5
+  },
+  "kit/ball_L4_2.png": {
+    "psm": 5
+  },
+  "kit/ball_L4_3.png": {
+    "psm": 5
+  },
+  "kit/ball_shadow.png": {
+    "psm": 5
+  },
+  "kit/court.png": {
+    "psm": 0
+  },
+  "kit/dust_a.png": {
+    "psm": 5
+  },
+  "kit/dust_b.png": {
+    "psm": 5
+  },
+  "kit/net.png": {
+    "psm": 5
+  },
+  "kit/player_shadow.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_00.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_01.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_02.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_03.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_04.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_05.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_06.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_07.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_08.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_09.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_10.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_11.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_12.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_13.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_14.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_15.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_16.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_17.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L0_18.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_00.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_01.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_02.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_03.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_04.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_05.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_06.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_07.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_08.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_09.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_10.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_11.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_12.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_13.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_14.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_15.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_16.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_17.png": {
+    "psm": 5
+  },
+  "kit/racket_far_L1_18.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_00.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_01.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_02.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_03.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_04.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_05.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_06.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_07.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_08.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_09.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_10.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_11.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_12.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_13.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_14.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_15.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_16.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_17.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L0_18.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_00.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_01.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_02.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_03.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_04.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_05.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_06.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_07.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_08.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_09.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_10.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_11.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_12.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_13.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_14.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_15.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_16.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_17.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L1_18.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_00.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_01.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_02.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_03.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_04.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_05.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_06.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_07.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_08.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_09.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_10.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_11.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_12.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_13.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_14.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_15.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_16.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_17.png": {
+    "psm": 5
+  },
+  "kit/racket_near_L2_18.png": {
+    "psm": 5
+  },
+  "kit/spark.png": {
+    "psm": 5
+  }
+}
