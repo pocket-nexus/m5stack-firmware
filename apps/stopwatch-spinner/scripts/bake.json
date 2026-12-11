@@ -1,0 +1,31 @@
+{
+  "model": "model/spinner.glb",
+  "center": [-0.001, -0.151],
+  "hub_cut": [0.29, 0.33],
+  "ortho": 2.08,
+  "render_size": 512,
+  "samples": 64,
+  "fine_step": 0.5,
+  "world": [0.005, 0.007, 0.011],
+  "lights": [
+    { "name": "key", "at": [-3.2, 3.0, 3.2], "size": [2.0, 2.0], "watts": 1100, "color": [1.0, 0.95, 0.88] },
+    { "name": "fill", "at": [3.8, 0.5, 1.8], "size": [1.5, 1.5], "watts": 110, "color": [0.7, 0.82, 1.0] },
+    { "name": "rim", "at": [1.5, -4.0, 0.9], "size": [3.0, 0.35], "watts": 700, "color": [1.0, 1.0, 1.0] },
+    { "name": "top", "at": [0.0, 0.0, 7.0], "size": [1.0, 1.0], "watts": 40, "color": [1.0, 1.0, 1.0] }
+  ],
+  "base_tint": [0.55, 0.6, 0.8],
+  "coat": 0.7,
+  "coat_roughness": 0.06,
+  "normal_strength": 0.35,
+  "frame_size": 256,
+  "hub_size": 128,
+  "hub_radius_px": 37.0,
+  "levels": [
+    { "blur": 0, "step": 2.5, "size": 256 },
+    { "blur": 6, "step": 3, "size": 256 },
+    { "blur": 12, "step": 4, "size": 128 },
+    { "blur": 24, "step": 8, "size": 256 },
+    { "blur": 48, "step": 10, "size": 256 },
+    { "blur": 72, "step": 10, "size": 256 }
+  ]
+}
