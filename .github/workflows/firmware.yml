@@ -50,6 +50,14 @@ jobs:
           - { name: tab5-aot, dir: programs/tab5, target: esp32p4, defaults: "sdkconfig.defaults;sdkconfig.aot" }
           - { name: stopwatch-js, dir: programs/stopwatch, target: esp32s3, defaults: "" }
           - { name: stopwatch-aot, dir: programs/stopwatch, target: esp32s3, defaults: "sdkconfig.defaults;sdkconfig.aot" }
+          - { name: stopwatch-spinner-js, dir: programs/stopwatch, target: esp32s3, defaults: "", cmake: "-DSTOPWATCH_APP=spinner" }
+          - { name: stopwatch-spinner-aot, dir: programs/stopwatch, target: esp32s3, defaults: "sdkconfig.defaults;sdkconfig.aot", cmake: "-DSTOPWATCH_APP=spinner" }
+          - { name: stopwatch-maze-js, dir: programs/stopwatch, target: esp32s3, defaults: "", cmake: "-DSTOPWATCH_APP=maze" }
+          - { name: stopwatch-maze-aot, dir: programs/stopwatch, target: esp32s3, defaults: "sdkconfig.defaults;sdkconfig.aot", cmake: "-DSTOPWATCH_APP=maze" }
+          - { name: stopwatch-pinball-js, dir: programs/stopwatch, target: esp32s3, defaults: "", cmake: "-DSTOPWATCH_APP=pinball" }
+          - { name: stopwatch-pinball-aot, dir: programs/stopwatch, target: esp32s3, defaults: "sdkconfig.defaults;sdkconfig.aot", cmake: "-DSTOPWATCH_APP=pinball" }
+          - { name: stopwatch-tennis-js, dir: programs/stopwatch, target: esp32s3, defaults: "", cmake: "-DSTOPWATCH_APP=tennis" }
+          - { name: stopwatch-tennis-aot, dir: programs/stopwatch, target: esp32s3, defaults: "sdkconfig.defaults;sdkconfig.aot", cmake: "-DSTOPWATCH_APP=tennis" }
           - { name: sticks3-js, dir: programs/sticks3, target: esp32s3, defaults: "" }
           - { name: sticks3-aot, dir: programs/sticks3, target: esp32s3, defaults: "sdkconfig.defaults;sdkconfig.aot" }
           - { name: atoms3-aot, dir: programs/atoms3, target: esp32s3, defaults: "" }
@@ -104,6 +112,7 @@ jobs:
           . "$IDF_PATH/export.sh" >/dev/null
           args=(-B build -DSDKCONFIG=build/sdkconfig)
           if [ -n "${{ matrix.defaults }}" ]; then args+=(-DSDKCONFIG_DEFAULTS="${{ matrix.defaults }}"); fi
+          if [ -n "${{ matrix.cmake }}" ]; then args+=(${{ matrix.cmake }}); fi
           # GNU time reports the largest memory of any process of the build (rustc).
           /usr/bin/time -f "peak RSS of the build: %M KB, wall %E" idf.py "${args[@]}" set-target ${{ matrix.target }} build
           cd build

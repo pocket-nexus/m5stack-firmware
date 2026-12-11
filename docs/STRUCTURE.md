@@ -12,11 +12,18 @@ m5stack-firmware/
 │  └─ m5_pocket_aot_build/    build-script helper of the per-app AOT crates
 ├─ programs/<board>/          IDF project: main, host contract,
 │                             sdkconfig.defaults, partitions
-│  └─ aot/                    the program's AOT library crate
+│  ├─ aot/                    the program's AOT library crate
+│  └─ aot-spinner/, aot-maze/, aot-pinball/, aot-tennis/
+│                             StopWatch: the games' AOT library crates
 ├─ apps/<board>-factory/      factory demo application (TSX views, TS models),
 │                             its host config (with app.fonts) and fonts/
 ├─ apps/sticks3-demos/        StickS3 application: demos of the board in place
 │                             of a factory recreation, same layout
+├─ apps/stopwatch-spinner/    StopWatch fidget spinner (-DSTOPWATCH_APP=spinner):
+│                             baked frames, model/ and the bake scripts
+├─ apps/stopwatch-maze/,      StopWatch diorama games (-DSTOPWATCH_APP=maze,
+│  stopwatch-pinball/,        pinball, tennis): models, levels or tables, kit
+│  stopwatch-tennis/          pictures and the Blender recipes
 ├─ tests/                     aot-smoke (both modes, both targets) and tool tests
 ├─ tools/                     Pocket CLI launcher, formatter, frame profiler host
 │                             tool, simulator screenshots (screenshots.ts)

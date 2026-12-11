@@ -38,7 +38,7 @@ Tab5、StopWatch、CoreP4X 和 AtomS3 的程序复刻了各自的出厂演示；
 | 开发板 | SoC 与存储 | 屏幕 | 应用 | 模式 |
 | --- | --- | --- | --- | --- |
 | [Tab5](programs/tab5/README.md) | ESP32-P4（+ ESP32-C6 无线），32 MB PSRAM，16 MB flash | 5 英寸 720×1280 MIPI-DSI，触摸；界面横屏 | [出厂演示](apps/tab5-factory/README.md)：启动动画、启动器、15 个面板窗口 | JS、AOT |
-| [StopWatch](programs/stopwatch/README.md)（C152） | ESP32-S3，8 MB PSRAM，16 MB flash | 1.75 英寸 466×466 圆形 AMOLED，触摸 | [出厂演示](apps/stopwatch-factory/README.md)：启动器及其打开的九个应用 | JS、AOT |
+| [StopWatch](programs/stopwatch/README.md)（C152） | ESP32-S3，8 MB PSRAM，16 MB flash | 1.75 英寸 466×466 圆形 AMOLED，触摸 | [出厂演示](apps/stopwatch-factory/README.md)：启动器及其打开的九个应用；配置 `-DSTOPWATCH_APP=` 为 `spinner`、`maze`、`pinball` 或 `tennis` 时，分别为[指尖陀螺](apps/stopwatch-spinner/README.md)、[倾斜迷宫](apps/stopwatch-maze/README.md)、[弹球台](apps/stopwatch-pinball/README.md)或[网球](apps/stopwatch-tennis/README.md)，画面由 Blender 烘焙的图片绘制 | JS、AOT |
 | [StickS3](programs/sticks3/README.md)（K150） | ESP32-S3，8 MB PSRAM，8 MB flash | 1.14 英寸 135×240 IPS | [板载功能演示](apps/sticks3-demos/README.md)：弹珠迷宫、骰子、反应计时、贪吃蛇、水平仪、声音计、节拍器 | JS、AOT |
 | [CoreP4X](programs/corep4x/README.md)（C157） | ESP32-P4（芯片版本 3），32 MB PSRAM，16 MB flash | 2.64 英寸 480×480 MIPI-DSI，触摸 | [出厂演示](apps/corep4x-factory/README.md)：启动、信息和功能三屏，14 个功能窗口 | JS、AOT |
 | [AtomS3、AtomS3R](programs/atoms3/README.md) | ESP32-S3，无 PSRAM，8 MB flash（AtomS3R：8 MB PSRAM，未使用） | 0.85 英寸 128×128 IPS | [出厂演示](apps/atoms3-factory/README.md)：Wi-Fi、I2C、UART、PWM、ADC、红外和 IMU 功能 | 仅 AOT |
@@ -75,6 +75,12 @@ README 列出了它复刻的出厂界面，以及与出厂固件的全部已知�
 | <img src="docs/images/stopwatch-launcher.png" alt="StopWatch 启动器" width="220"> | <img src="docs/images/stopwatch-watch-classic.png" alt="经典表盘" width="220"> | <img src="docs/images/stopwatch-watch-flow.png" alt="数字翻滚表盘" width="220"> |
 | **大数字表盘** | **秒表与计圈** | **幸运转盘** |
 | <img src="docs/images/stopwatch-watch-big.png" alt="大数字表盘" width="220"> | <img src="docs/images/stopwatch-stopwatch.png" alt="记录了两圈的秒表" width="220"> | <img src="docs/images/stopwatch-wheel.png" alt="七个选项的幸运转盘" width="220"> |
+
+**指尖陀螺**（`-DSTOPWATCH_APP=spinner`）：静止、1,291 rpm 与 413 rpm。
+
+| 静止 | 1,291 rpm | 413 rpm |
+| :---: | :---: | :---: |
+| <img src="docs/images/stopwatch-spinner-rest.png" alt="静止的指尖陀螺" width="220"> | <img src="docs/images/stopwatch-spinner-ring.png" alt="1,291 rpm 的指尖陀螺" width="220"> | <img src="docs/images/stopwatch-spinner-blur.png" alt="413 rpm 的指尖陀螺" width="220"> |
 
 ### StickS3
 
@@ -219,7 +225,7 @@ JS bundle 可以在 PocketJS 模拟器（wasm 核心）中运行，上面的截�
 
 ```sh
 (cd third_party/pocketjs && bun tools/wasm.ts)   # 只需一次：构建 wasm 核心
-bun tools/screenshots.ts                         # 全部开发板，或指定：tab5 stopwatch sticks3 atoms3 corep4x
+bun tools/screenshots.ts                         # 全部开发板，或指定：tab5 stopwatch stopwatch-spinner sticks3 atoms3 corep4x
 ```
 
 该工具把每个应用编译到 `.pocket-build/screenshots/`，按预设流程操作界面，
@@ -253,7 +259,7 @@ platforms/esp-idf/m5_bsp_<board>   取自 M5Stack 源码的板级支持
 ## 仓库结构
 
 ```text
-apps/                     五个应用（TSX/TS 源码、字体、图片）
+apps/                     九个应用（TSX/TS 源码、字体、图片）
 programs/<board>/         ESP-IDF 工程：main、sdkconfig.defaults、分区表、AOT crate
 platforms/esp-idf/        板级支持组件和共享的应用 host
 platforms/rust/           AOT 模式共享的 Rust crate
@@ -264,8 +270,8 @@ docs/                     参考文档
 ```
 
 `third_party/pocketjs` 固定在
-[pocket-nexus/pocketjs](https://github.com/pocket-nexus/pocketjs) 的提交
-`4f0dabf5`，位于 `v0.17.0` 发布之后。
+[pocket-nexus/pocketjs](https://github.com/pocket-nexus/pocketjs) 在 `v0.17.0`
+发布之后的一个提交上，具体提交以子模块记录为准。
 
 ## 已知限制
 
@@ -312,4 +318,6 @@ docs/                     参考文档
 [MIT](LICENSE)。取自 M5Stack、乐鑫和 Bosch Sensortec 源码的文件保留其原有的
 版权与许可证（MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause）。字体的许可证放在
 各自的 `apps/<app>/fonts/` 目录中：Montserrat、Maple Mono 和 Commissioner
-（SIL Open Font License 1.1），以及 efont（BSD 风格）。
+（SIL Open Font License 1.1），以及 efont（BSD 风格）。指尖陀螺的 3D 模型和由它
+烘焙的帧由 Meshy 生成，来源说明见
+[apps/stopwatch-spinner/README.md](apps/stopwatch-spinner/README.md#asset-provenance)。

@@ -285,6 +285,9 @@ static void clock_from_rtc(void) {
 
 static int64_t last_battery_us = -2000000;
 
+/* The running application, once m5_pocket_app_start returned it. */
+static m5_pocket_app *running_app;
+
 /* The I2C reads: the IMU, and the battery once per second. */
 static void publish_sensors(void) {
   const int64_t now_us = esp_timer_get_time();
@@ -299,12 +302,23 @@ static void publish_sensors(void) {
 
   m5_stopwatch_imu_sample_t imu;
   if (m5_stopwatch_imu_read(&imu) == ESP_OK) {
+#if !(STOPWATCH_APP_SPINNER || STOPWATCH_APP_MAZE || STOPWATCH_APP_PINBALL ||  \
+      STOPWATCH_APP_TENNIS)
+    /* Six values that change with every sample: in JS mode each frame
+     * delivers them with six guest calls. Only the factory application
+     * reads them. */
     m5_pocket_bridge_set_number("accelX", imu.accel_x);
     m5_pocket_bridge_set_number("accelY", imu.accel_y);
     m5_pocket_bridge_set_number("accelZ", imu.accel_z);
     m5_pocket_bridge_set_number("gyroX", imu.gyro_x);
     m5_pocket_bridge_set_number("gyroY", imu.gyro_y);
     m5_pocket_bridge_set_number("gyroZ", imu.gyro_z);
+#endif
+    /* The same sample, natively, for an application whose physics world
+     * follows the tilt (apps/stopwatch-maze). */
+    if (running_app)
+      m5_pocket_app_set_motion(running_app, imu.accel_x, imu.accel_y,
+                               imu.accel_z);
   }
 }
 
@@ -370,8 +384,6 @@ uint32_t stopwatch_services_buttons(void) {
   bits |= m5_pocket_app_scripted_buttons() & (BUTTON_A_BIT | BUTTON_B_BIT);
   return bits;
 }
-
-static m5_pocket_app *running_app;
 
 void stopwatch_services_set_app(m5_pocket_app *app) { running_app = app; }
 

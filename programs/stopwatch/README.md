@@ -2,7 +2,11 @@
 
 ESP-IDF firmware for the M5Stack StopWatch (C152). It embeds
 `apps/stopwatch-factory`, the recreation of the M5StopWatch-UserDemo factory
-firmware.
+firmware, or, configured with `-DSTOPWATCH_APP=spinner`, the fidget spinner
+`apps/stopwatch-spinner`, with `-DSTOPWATCH_APP=maze`, the tilt maze
+`apps/stopwatch-maze`, with `-DSTOPWATCH_APP=pinball`, the pinball table
+`apps/stopwatch-pinball`, or, with `-DSTOPWATCH_APP=tennis`, the tennis game
+`apps/stopwatch-tennis` ([Applications](#applications)).
 
 ## Board
 
@@ -34,7 +38,9 @@ embeds `apps/stopwatch-factory` with `m5_pocket_app()`.
   changed, on even columns (`column_alignment = 2`, what the CO5300 takes)
   and at most 32 rows at a time (29,824 bytes at the full width, under the
   ESP32-S3 SPI DMA limit, byte-swapped), behind the panel's scan as timed by
-  the TE signal, so that one refresh of the panel shows one frame), the
+  the TE signal, so that one refresh of the panel shows one frame; a frame
+  flushed before a refresh that began while the presenter was still sending
+  the previous one follows that refresh, `last_refresh`), the
   CST820
   contact as `touch` (a task of core 0 reads it over I2C every 16 ms, and
   the app task's input poll takes the latest sample),
@@ -49,6 +55,18 @@ embeds `apps/stopwatch-factory` with `m5_pocket_app()`.
   `CONFIG_M5_POCKET_APP_INTERNAL_STACK`), and `badge_texture_update` passes
   the badge decode, which reads FAT, to it with `m5_pocket_app_run_internal`
   (docs/APP-HOST.md, "Flash operations from the hooks").
+  The app's frames follow the panel's refresh (`config.wait_refresh`,
+  `pace_frames`): each starts 1 ms after a TE edge
+  (`m5_stopwatch_display_last_refresh`), one per refresh of 16.88 ms
+  (59.3 Hz), so the application's 60 ticks a second run at 59.3 a second. A
+  frame flushed before the next edge is shown by the scan after it, and the
+  buffer it acquires after its draw stage was released by the presenter at
+  most an eighth of a period after the edge. A free-running 60 Hz timer
+  drifts against the 59.3 Hz panel, and a frame that finishes just after an
+  edge leaves the next one waiting up to a refresh for a buffer. A refresh
+  period outside 10–40 ms leaves the frame to the app's timer. The factory,
+  spinner and maze measurements under Validation were taken with a 60 Hz
+  timer.
 - `main/services.c` is the board side of the device bridge. Before every
   frame it publishes `uptimeMs`, the wall clock (system time, set from the
   RX8130CE at boot) and `keyA`/`keyB`. A task of core 0 reads the IMU every
@@ -68,9 +86,88 @@ embeds `apps/stopwatch-factory` with `m5_pocket_app()`.
 
 `pocket.host.json` is the host contract (`m5stack-stopwatch`: 466 × 466,
 native presentation, cadence 60, `input.buttons`, `input.touch`,
-`text.glyphs.baked`). Its `bytecode` entry makes the JS bundle carry QuickJS
+`text.glyphs.baked`, `ui.physics`). Its `bytecode` entry makes the JS bundle carry QuickJS
 bytecode instead of source. The application's host config is
 `apps/stopwatch-factory/pocket.host.config.ts`.
+
+## Applications
+
+The CMake cache variable `STOPWATCH_APP` selects the application
+`main/CMakeLists.txt` embeds:
+
+| `STOPWATCH_APP` | Application | AOT crate | JS texture budget |
+| --- | --- | --- | --- |
+| `factory` (default) | [apps/stopwatch-factory](../../apps/stopwatch-factory/README.md) | `aot/` | 1 MiB |
+| `spinner` | [apps/stopwatch-spinner](../../apps/stopwatch-spinner/README.md) | `aot-spinner/` | 4 MiB |
+| `maze` | [apps/stopwatch-maze](../../apps/stopwatch-maze/README.md) | `aot-maze/` | 2 MiB |
+| `pinball` | [apps/stopwatch-pinball](../../apps/stopwatch-pinball/README.md) | `aot-pinball/` | 2 MiB |
+| `tennis` | [apps/stopwatch-tennis](../../apps/stopwatch-tennis/README.md) | `aot-tennis/` | 2 MiB |
+
+The board side is the same for both: `services.c` publishes every value and
+handles every request; the spinner reads the touch contact, the keys and the
+button settings and requests tones and vibration. `main.c` sets the texture
+budget from `STOPWATCH_APP_SPINNER`, which `main/CMakeLists.txt` defines for
+the spinner; `aot-spinner/src/lib.rs` sets the same 4 MiB in AOT mode. The
+spinner draws one of 157 frames of 64 KiB (or 16 KiB) every frame, and 4 MiB
+holds the frames of the blur level of a steady speed.
+
+The maze lists `ui.physics`: the PocketJS diorama engine runs its physics and
+draws its scene (`pocket.host.json` declares the capability; the JS runtime
+archive and `aot-maze`, through the `diorama` feature of `m5_pocket_aot`,
+install the engine). `services.c` passes every BMI270 sample to
+`m5_pocket_app_set_motion`, which forwards it to the engine natively; the
+engine's motor and tone records come back as `vibrate` and `tone` requests.
+`main.c` sets a 2 MiB JS texture budget from `STOPWATCH_APP_MAZE`, and
+`aot-maze/src/lib.rs` the same in AOT mode: the maze decodes the plate's
+pieces, the 512 KiB tray and the 256 KiB glass cover among them, once per
+level to compose the plate, and draws the gem frames every frame. A maze,
+pinball or tennis build does not publish `accelX`…`gyroZ` to the device
+bridge: those games read none of them, and in JS mode each frame would
+deliver the six changed values with six guest calls.
+
+The pinball table lists `ui.physics` in the same way and `aot-pinball` uses
+the same `diorama` feature. Its flippers and plunger are diorama drives bound
+to the button bits of the runtime's input frame (`services.c` reports KEYA as
+`BTN.LTRIGGER`, KEYB as `BTN.RTRIGGER`): the runtime sends the held bits to
+the engine before each frame's ticks, in JS and AOT mode, so no program code
+is involved. The BMI270 samples reach the engine as for the maze and become
+nudges. `main.c` and `aot-pinball/src/lib.rs` set a 2 MiB texture budget
+from `STOPWATCH_APP_PINBALL`: the 512 KiB table picture is decoded once to
+compose the plate, and the flipper frames, lamps, ramp tiles and apron drawn
+every frame take about 0.4 MiB.
+
+The tennis game lists `ui.physics` as well and
+uses the same engine (2.5D bodies, projected layers, strikers); `main.c` and
+`aot-tennis/src/lib.rs` set a 2 MiB texture budget from
+`STOPWATCH_APP_TENNIS`: the 512 KiB court stays decoded and a racket swing
+draws up to six 16 KiB frames.
+
+The variable is cached in the build directory: build each application in its
+own directory.
+
+```sh
+idf.py -B build-spinner -DSDKCONFIG=build-spinner/sdkconfig -DSTOPWATCH_APP=spinner set-target esp32s3 build
+idf.py -B build-spinner-aot -DSDKCONFIG=build-spinner-aot/sdkconfig -DSTOPWATCH_APP=spinner \
+    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.aot" set-target esp32s3 build
+idf.py -B build-maze -DSDKCONFIG=build-maze/sdkconfig -DSTOPWATCH_APP=maze set-target esp32s3 build
+idf.py -B build-maze-aot -DSDKCONFIG=build-maze-aot/sdkconfig -DSTOPWATCH_APP=maze \
+    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.aot" set-target esp32s3 build
+idf.py -B build-maze-aot-prof -DSDKCONFIG=build-maze-aot-prof/sdkconfig -DSTOPWATCH_APP=maze \
+    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.aot;sdkconfig.profile" set-target esp32s3 build
+idf.py -B build-pinball -DSDKCONFIG=build-pinball/sdkconfig -DSTOPWATCH_APP=pinball set-target esp32s3 build
+idf.py -B build-pinball-prof -DSDKCONFIG=build-pinball-prof/sdkconfig -DSTOPWATCH_APP=pinball \
+    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.profile" set-target esp32s3 build
+idf.py -B build-pinball-aot -DSDKCONFIG=build-pinball-aot/sdkconfig -DSTOPWATCH_APP=pinball \
+    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.aot" set-target esp32s3 build
+idf.py -B build-pinball-aot-prof -DSDKCONFIG=build-pinball-aot-prof/sdkconfig -DSTOPWATCH_APP=pinball \
+    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.aot;sdkconfig.profile" set-target esp32s3 build
+idf.py -B build-tennis -DSDKCONFIG=build-tennis/sdkconfig -DSTOPWATCH_APP=tennis set-target esp32s3 build
+idf.py -B build-tennis-aot -DSDKCONFIG=build-tennis-aot/sdkconfig -DSTOPWATCH_APP=tennis \
+    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.aot" set-target esp32s3 build
+```
+
+The builds of one source tree share `managed_components/`: configure them one
+at a time (two concurrent first configures corrupt the component hashes).
 
 ## Badge service
 
@@ -244,6 +341,20 @@ bun run pocket compile --config apps/stopwatch-factory/pocket.host.config.ts --a
 | --- | --- | --- | --- | --- |
 | JS | 10,586,176 bytes (bundle about 8.1 MB: 3.7 MB big-number artwork, 1.8 MB factory glyph images) | 16 % | 153,901 of 341,760 bytes | device run |
 | AOT | 9,871,632 bytes | 22 % | 152,461 of 341,760 bytes | device run |
+| JS, `STOPWATCH_APP=spinner` | 12,108,736 bytes (asset pack 9,307,472 bytes: 157 baked frames; the runtime archive includes the diorama engine) | 4 % (474,176 bytes) | 156,189 of 341,760 bytes | build |
+| AOT, `STOPWATCH_APP=spinner` | 11,157,632 bytes | 11 % | 154,725 of 341,760 bytes | build (the previous frame set ran on a board) |
+| JS, `STOPWATCH_APP=maze` | 4,077,424 bytes (asset pack 1,269,232 bytes: 36 kit pictures) | 68 % | 156,189 of 341,760 bytes | build, simulator under the ESP-IDF binding profile (same bundle) |
+| JS with the profiler, `STOPWATCH_APP=maze` | 4,090,368 bytes | 67 % | 159,433 of 341,760 bytes | build |
+| AOT, `STOPWATCH_APP=maze` | 3,278,800 bytes | 74 % | 154,725 of 341,760 bytes | build (an earlier image booted on a board) |
+| AOT with the profiler, `STOPWATCH_APP=maze` | 3,291,792 bytes | 74 % | 157,953 of 341,760 bytes | build |
+| JS, `STOPWATCH_APP=pinball` | 3,953,488 bytes (asset pack 1,137,408 bytes: 65 kit pictures) | 69 % | 156,189 of 341,760 bytes | build, simulator (same bundle) |
+| JS with the profiler, `STOPWATCH_APP=pinball` | 3,966,416 bytes | 68 % | 159,433 of 341,760 bytes | build |
+| AOT, `STOPWATCH_APP=pinball` | 3,151,216 bytes | 75 % | 154,725 of 341,760 bytes | build |
+| AOT with the profiler, `STOPWATCH_APP=pinball` | 3,164,112 bytes | 75 % | 157,953 of 341,760 bytes | build |
+| JS, `STOPWATCH_APP=tennis` | 5,799,776 bytes (asset pack 2,970,656 bytes) | 54 % | 156,189 of 341,760 bytes | build, simulator (same bundle) |
+| JS with the profiler, `STOPWATCH_APP=tennis` | 5,812,704 bytes | 54 % | 159,433 of 341,760 bytes | build |
+| AOT, `STOPWATCH_APP=tennis` | 4,989,248 bytes | 60 % | 154,725 of 341,760 bytes | build |
+| AOT with the profiler, `STOPWATCH_APP=tennis` | 5,002,336 bytes | 60 % | 157,953 of 341,760 bytes | build |
 
 AOT pictures stay in flash and are decoded under the runtime's texture
 budget when drawn, so the 8 MiB PSRAM holds only the textures on screen
