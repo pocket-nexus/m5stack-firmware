@@ -1,0 +1,563 @@
+{
+  "format": "pocket-diorama-kit/1",
+  "unit": "px",
+  "light": {
+    "direction": [
+      -0.451129,
+      -0.55138,
+      0.701757
+    ],
+    "key": {
+      "direction": [
+        -0.451129,
+        -0.55138,
+        0.701757
+      ],
+      "strength": 0.72,
+      "color": [
+        1,
+        0.93,
+        0.84
+      ],
+      "angle": 6
+    },
+    "fill": {
+      "direction": [
+        0.551269,
+        0.400923,
+        0.731685
+      ],
+      "strength": 0.16,
+      "color": [
+        0.78,
+        0.85,
+        1
+      ],
+      "angle": 30,
+      "shadow": false
+    },
+    "ambient": {
+      "strength": 0.5,
+      "color": [
+        1,
+        0.97,
+        0.95
+      ],
+      "horizon": 0.55,
+      "ground": 0.2
+    }
+  },
+  "camera": "kit/camera.json",
+  "pieces": {
+    "table": {
+      "image": "kit/table.png",
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "base",
+      "psm": 0
+    },
+    "ramp_1_1": {
+      "image": "kit/ramp_1_1.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_1_2": {
+      "image": "kit/ramp_1_2.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_1_3": {
+      "image": "kit/ramp_1_3.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_2_0": {
+      "image": "kit/ramp_2_0.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_2_1": {
+      "image": "kit/ramp_2_1.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_2_3": {
+      "image": "kit/ramp_2_3.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_3_0": {
+      "image": "kit/ramp_3_0.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_3_1": {
+      "image": "kit/ramp_3_1.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_4_0": {
+      "image": "kit/ramp_4_0.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_4_1": {
+      "image": "kit/ramp_4_1.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_5_1": {
+      "image": "kit/ramp_5_1.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "ramp_5_2": {
+      "image": "kit/ramp_5_2.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "apron": {
+      "image": "kit/apron.png",
+      "size": [
+        512,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "plunger": {
+      "image": "kit/plunger.png",
+      "size": [
+        32,
+        64
+      ],
+      "anchor": [
+        16,
+        6
+      ],
+      "role": "over",
+      "psm": 5
+    },
+    "ball_albedo": {
+      "image": "kit/ball_albedo.png",
+      "size": [
+        128,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "lut",
+      "psm": 3,
+      "encoding": "brushed steel cube map, six 32 px faces in a 4 x 2 grid (DIORAMA_CUBE_FACE)"
+    },
+    "ball_diffuse": {
+      "image": "kit/ball_diffuse.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "lut",
+      "psm": 3,
+      "encoding": "diffuse irradiance for white albedo, linear, rgb = E / 2; a = coverage"
+    },
+    "ball_normal": {
+      "image": "kit/ball_normal.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "lut",
+      "psm": 3,
+      "encoding": "normal: rgb = n * 0.5 + 0.5, x right, y down, z toward the viewer; a = coverage"
+    },
+    "ball_shadow": {
+      "image": "kit/ball_shadow.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "shadow",
+      "psm": 3
+    },
+    "ball_spec": {
+      "image": "kit/ball_spec.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "lut",
+      "psm": 3,
+      "encoding": "mirror highlights of the lamps, sRGB display values, add; a = coverage"
+    },
+    "lamp_again": {
+      "image": "kit/lamp_again.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "lamp_bumper": {
+      "image": "kit/lamp_bumper.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "lamp_ramp": {
+      "image": "kit/lamp_ramp.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "lamp_saucer": {
+      "image": "kit/lamp_saucer.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "lamp_sling_l": {
+      "image": "kit/lamp_sling_l.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "lamp_sling_r": {
+      "image": "kit/lamp_sling_r.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "lamp_target": {
+      "image": "kit/lamp_target.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "lamp_x2": {
+      "image": "kit/lamp_x2.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "lamp_x3": {
+      "image": "kit/lamp_x3.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "lamp_x5": {
+      "image": "kit/lamp_x5.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "digit": {
+      "image": "kit/digit_0.png",
+      "size": [
+        16,
+        32
+      ],
+      "anchor": [
+        8,
+        16
+      ],
+      "role": "frames",
+      "frames": [
+        "kit/digit_0.png",
+        "kit/digit_1.png",
+        "kit/digit_2.png",
+        "kit/digit_3.png",
+        "kit/digit_4.png",
+        "kit/digit_5.png",
+        "kit/digit_6.png",
+        "kit/digit_7.png",
+        "kit/digit_8.png",
+        "kit/digit_9.png"
+      ],
+      "psm": 3
+    },
+    "spark_lemon": {
+      "image": "kit/spark_lemon.png",
+      "size": [
+        16,
+        16
+      ],
+      "anchor": [
+        8,
+        8
+      ],
+      "role": "particle",
+      "psm": 3
+    },
+    "spark_mint": {
+      "image": "kit/spark_mint.png",
+      "size": [
+        16,
+        16
+      ],
+      "anchor": [
+        8,
+        8
+      ],
+      "role": "particle",
+      "psm": 3
+    },
+    "spark_pink": {
+      "image": "kit/spark_pink.png",
+      "size": [
+        16,
+        16
+      ],
+      "anchor": [
+        8,
+        8
+      ],
+      "role": "particle",
+      "psm": 3
+    },
+    "flip_l": {
+      "image": "kit/flip_l_00.png",
+      "size": [
+        128,
+        64
+      ],
+      "anchor": [
+        24,
+        28
+      ],
+      "role": "frames",
+      "frames": [
+        "kit/flip_l_00.png",
+        "kit/flip_l_01.png",
+        "kit/flip_l_02.png",
+        "kit/flip_l_03.png",
+        "kit/flip_l_04.png",
+        "kit/flip_l_05.png",
+        "kit/flip_l_06.png",
+        "kit/flip_l_07.png",
+        "kit/flip_l_08.png",
+        "kit/flip_l_09.png",
+        "kit/flip_l_10.png"
+      ],
+      "psm": 5
+    },
+    "flip_r": {
+      "image": "kit/flip_r_00.png",
+      "size": [
+        128,
+        64
+      ],
+      "anchor": [
+        104,
+        28
+      ],
+      "role": "frames",
+      "frames": [
+        "kit/flip_r_00.png",
+        "kit/flip_r_01.png",
+        "kit/flip_r_02.png",
+        "kit/flip_r_03.png",
+        "kit/flip_r_04.png",
+        "kit/flip_r_05.png",
+        "kit/flip_r_06.png",
+        "kit/flip_r_07.png",
+        "kit/flip_r_08.png",
+        "kit/flip_r_09.png",
+        "kit/flip_r_10.png"
+      ],
+      "psm": 5
+    }
+  }
+}
