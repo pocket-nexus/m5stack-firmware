@@ -3,8 +3,10 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/idf_additions.h"
+#include "m5_pocket/bridge.h"
 #include "profile.h"
 #include <inttypes.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #if CONFIG_IDF_TARGET_ESP32P4
@@ -187,6 +189,67 @@ static void skip_slots(m5_pocket_app *app, int64_t missed) {
   }
 }
 
+void m5_pocket_app_set_motion(m5_pocket_app *app, float ax, float ay,
+                              float az) {
+  if (!app)
+    return;
+  portENTER_CRITICAL(&app->motion_lock);
+  app->motion[0] = ax;
+  app->motion[1] = ay;
+  app->motion[2] = az;
+  app->motion_set = true;
+  portEXIT_CRITICAL(&app->motion_lock);
+}
+
+/* The latest motion sample (or the profiler's scripted one) into the
+ * physics engine, before the frame's ticks. Nothing is sent before the
+ * program's first sample unless the profiler injects one. */
+static void forward_motion(m5_pocket_app *app) {
+  float sample[3] = {0.0f, 0.0f, 1.0f};
+  portENTER_CRITICAL(&app->motion_lock);
+  const bool set = app->motion_set;
+  if (set) {
+    sample[0] = app->motion[0];
+    sample[1] = app->motion[1];
+    sample[2] = app->motion[2];
+  }
+  portEXIT_CRITICAL(&app->motion_lock);
+  const float real[3] = {sample[0], sample[1], sample[2]};
+  m5_pocket_profile_motion(&sample[0], &sample[1], &sample[2]);
+  const bool injected =
+      sample[0] != real[0] || sample[1] != real[1] || sample[2] != real[2];
+  if (set || injected)
+    m5_pocket_backend_motion(app, sample);
+}
+
+/* Feedback records the engine queued during the frame's ticks become the
+ * program's own requests ("vibrate <ms> <strength>", "tone <midi>
+ * <seconds>"), the strings an application sends through its device bridge,
+ * so the program plays them with its motor and tone services. */
+#define FEEDBACK_WORDS 4
+/* DIORAMA_FEEDBACK_MAX: the engine keeps at most 32 records between two
+ * calls and a call drops what does not fit, so the buffer holds them all. */
+#define FEEDBACK_RECORDS 32
+static void play_feedback(m5_pocket_app *app) {
+  float records[FEEDBACK_WORDS * FEEDBACK_RECORDS];
+  const size_t floats = m5_pocket_backend_feedback(
+      app, records, FEEDBACK_WORDS * FEEDBACK_RECORDS);
+  for (size_t i = 0; i + FEEDBACK_WORDS <= floats; i += FEEDBACK_WORDS) {
+    char text[40];
+    int length = 0;
+    const float *r = &records[i];
+    if (r[0] == 1.0f) {
+      length =
+          snprintf(text, sizeof text, "vibrate %d %d", (int)r[1], (int)r[2]);
+    } else if (r[0] == 2.0f) {
+      length =
+          snprintf(text, sizeof text, "tone %d %.3f", (int)r[1], (double)r[2]);
+    }
+    if (length > 0 && length < (int)sizeof text)
+      (void)m5_pocket_bridge_dispatch_request(text, (size_t)length);
+  }
+}
+
 static void run(void *argument) {
   m5_pocket_app *app = argument;
   const m5_pocket_app_config *config = &app->config;
@@ -201,6 +264,7 @@ static void run(void *argument) {
       m5_pocket_profile_hook_begin();
       if (config->before_frame)
         config->before_frame(config->hook_context);
+      forward_motion(app);
       m5_pocket_profile_tick_begin();
       const int64_t started = esp_timer_get_time();
       const int32_t status = m5_pocket_backend_tick(app);
@@ -211,6 +275,8 @@ static void run(void *argument) {
       if (spent > app->stats.max_frame_us)
         app->stats.max_frame_us = spent;
       m5_pocket_profile_tick_end(app);
+      m5_pocket_profile_after_tick(app);
+      play_feedback(app);
       if (status != POCKET_STATUS_OK) {
         /* A failed guest stays failed; log the first and every 256th. */
         if ((app->stats.frame_errors++ & 0xFF) == 0)
@@ -293,6 +359,7 @@ esp_err_t m5_pocket_app_start(const m5_pocket_app_config *config,
   if (!own->task_stack_bytes)
     own->task_stack_bytes = CONFIG_M5_POCKET_APP_TASK_STACK;
   atomic_init(&app->stop, false);
+  portMUX_INITIALIZE(&app->motion_lock);
   esp_err_t err = create_display(app);
   if (err == ESP_OK)
     m5_pocket_profile_wrap_display(&app->devices);

@@ -1,0 +1,348 @@
+{
+  "format": "pocket-diorama-kit/1",
+  "unit": "px",
+  "light": {
+    "direction": [
+      -0.498978,
+      -0.498978,
+      0.708549
+    ],
+    "key": {
+      "direction": [
+        -0.498978,
+        -0.498978,
+        0.708549
+      ],
+      "strength": 0.78,
+      "color": [
+        1,
+        0.9,
+        0.76
+      ],
+      "angle": 5
+    },
+    "fill": {
+      "direction": [
+        0.55138,
+        0.451129,
+        0.701757
+      ],
+      "strength": 0.1,
+      "color": [
+        0.7,
+        0.83,
+        1
+      ],
+      "angle": 30,
+      "shadow": false
+    },
+    "ambient": {
+      "strength": 0.42,
+      "color": [
+        1,
+        0.97,
+        0.92
+      ],
+      "horizon": 0.5,
+      "ground": 0.2
+    }
+  },
+  "camera": "kit/camera.json",
+  "pieces": {
+    "tray": {
+      "image": "kit/tray.png",
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "base",
+      "psm": 0
+    },
+    "wall_h_top": {
+      "image": "kit/wall_h_top.png",
+      "size": [
+        64,
+        16
+      ],
+      "anchor": [
+        32,
+        8
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "wall_h_shadow": {
+      "image": "kit/wall_h_shadow.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        24
+      ],
+      "role": "shadow",
+      "psm": 3
+    },
+    "wall_v_top": {
+      "image": "kit/wall_v_top.png",
+      "size": [
+        16,
+        64
+      ],
+      "anchor": [
+        8,
+        32
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "wall_v_shadow": {
+      "image": "kit/wall_v_shadow.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        24,
+        32
+      ],
+      "role": "shadow",
+      "psm": 3
+    },
+    "post_top": {
+      "image": "kit/post_top.png",
+      "size": [
+        16,
+        16
+      ],
+      "anchor": [
+        8,
+        8
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "post_shadow": {
+      "image": "kit/post_shadow.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        24,
+        24
+      ],
+      "role": "shadow",
+      "psm": 3
+    },
+    "hole": {
+      "image": "kit/hole.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "hole_rim": {
+      "image": "kit/hole_rim.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "goal": {
+      "image": "kit/goal.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "start": {
+      "image": "kit/start.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "role": "over",
+      "psm": 3
+    },
+    "gem": {
+      "image": "kit/gem_00.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "frames",
+      "frames": [
+        "kit/gem_00.png",
+        "kit/gem_01.png",
+        "kit/gem_02.png",
+        "kit/gem_03.png",
+        "kit/gem_04.png",
+        "kit/gem_05.png",
+        "kit/gem_06.png",
+        "kit/gem_07.png",
+        "kit/gem_08.png",
+        "kit/gem_09.png",
+        "kit/gem_10.png",
+        "kit/gem_11.png",
+        "kit/gem_12.png",
+        "kit/gem_13.png",
+        "kit/gem_14.png",
+        "kit/gem_15.png"
+      ],
+      "psm": 3
+    },
+    "ball_normal": {
+      "image": "kit/ball_normal.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "lut",
+      "psm": 3,
+      "encoding": "normal: rgb = n * 0.5 + 0.5, camera space x right, y down, z toward the viewer; a = coverage"
+    },
+    "ball_diffuse": {
+      "image": "kit/ball_diffuse.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "lut",
+      "psm": 3,
+      "encoding": "diffuse irradiance for white albedo, linear, rgb = E / 2; a = coverage"
+    },
+    "ball_spec": {
+      "image": "kit/ball_spec.png",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        16
+      ],
+      "role": "lut",
+      "psm": 3,
+      "encoding": "clear-coat specular light, sRGB display values, add to the shaded ball; a = coverage"
+    },
+    "ball_shadow": {
+      "image": "kit/ball_shadow.png",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "role": "shadow",
+      "psm": 3
+    },
+    "ball_albedo": {
+      "image": "kit/ball_albedo.png",
+      "size": [
+        128,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "lut",
+      "psm": 3,
+      "encoding": "ball surface albedo cube map, six 32 px faces in a 4 x 2 grid (contracts/spec/diorama.ts DIORAMA_CUBE_FACE); written by bake/albedo.ts"
+    },
+    "glass": {
+      "image": "kit/glass.png",
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "role": "overlay",
+      "psm": 5
+    },
+    "spark_gold": {
+      "image": "kit/spark_gold.png",
+      "size": [
+        16,
+        16
+      ],
+      "anchor": [
+        8,
+        8
+      ],
+      "role": "particle",
+      "psm": 3
+    },
+    "spark_white": {
+      "image": "kit/spark_white.png",
+      "size": [
+        16,
+        16
+      ],
+      "anchor": [
+        8,
+        8
+      ],
+      "role": "particle",
+      "psm": 3
+    },
+    "spark_teal": {
+      "image": "kit/spark_teal.png",
+      "size": [
+        16,
+        16
+      ],
+      "anchor": [
+        8,
+        8
+      ],
+      "role": "particle",
+      "psm": 3
+    }
+  }
+}

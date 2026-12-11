@@ -1,0 +1,197 @@
+{
+  "kit/apron.png": {
+    "psm": 5
+  },
+  "kit/ball_albedo.png": {
+    "psm": 3
+  },
+  "kit/ball_diffuse.png": {
+    "psm": 3
+  },
+  "kit/ball_normal.png": {
+    "psm": 3
+  },
+  "kit/ball_shadow.png": {
+    "psm": 3
+  },
+  "kit/ball_spec.png": {
+    "psm": 3
+  },
+  "kit/digit_0.png": {
+    "psm": 3
+  },
+  "kit/digit_1.png": {
+    "psm": 3
+  },
+  "kit/digit_2.png": {
+    "psm": 3
+  },
+  "kit/digit_3.png": {
+    "psm": 3
+  },
+  "kit/digit_4.png": {
+    "psm": 3
+  },
+  "kit/digit_5.png": {
+    "psm": 3
+  },
+  "kit/digit_6.png": {
+    "psm": 3
+  },
+  "kit/digit_7.png": {
+    "psm": 3
+  },
+  "kit/digit_8.png": {
+    "psm": 3
+  },
+  "kit/digit_9.png": {
+    "psm": 3
+  },
+  "kit/flip_l_00.png": {
+    "psm": 5
+  },
+  "kit/flip_l_01.png": {
+    "psm": 5
+  },
+  "kit/flip_l_02.png": {
+    "psm": 5
+  },
+  "kit/flip_l_03.png": {
+    "psm": 5
+  },
+  "kit/flip_l_04.png": {
+    "psm": 5
+  },
+  "kit/flip_l_05.png": {
+    "psm": 5
+  },
+  "kit/flip_l_06.png": {
+    "psm": 5
+  },
+  "kit/flip_l_07.png": {
+    "psm": 5
+  },
+  "kit/flip_l_08.png": {
+    "psm": 5
+  },
+  "kit/flip_l_09.png": {
+    "psm": 5
+  },
+  "kit/flip_l_10.png": {
+    "psm": 5
+  },
+  "kit/flip_r_00.png": {
+    "psm": 5
+  },
+  "kit/flip_r_01.png": {
+    "psm": 5
+  },
+  "kit/flip_r_02.png": {
+    "psm": 5
+  },
+  "kit/flip_r_03.png": {
+    "psm": 5
+  },
+  "kit/flip_r_04.png": {
+    "psm": 5
+  },
+  "kit/flip_r_05.png": {
+    "psm": 5
+  },
+  "kit/flip_r_06.png": {
+    "psm": 5
+  },
+  "kit/flip_r_07.png": {
+    "psm": 5
+  },
+  "kit/flip_r_08.png": {
+    "psm": 5
+  },
+  "kit/flip_r_09.png": {
+    "psm": 5
+  },
+  "kit/flip_r_10.png": {
+    "psm": 5
+  },
+  "kit/lamp_again.png": {
+    "psm": 3
+  },
+  "kit/lamp_bumper.png": {
+    "psm": 3
+  },
+  "kit/lamp_ramp.png": {
+    "psm": 3
+  },
+  "kit/lamp_saucer.png": {
+    "psm": 3
+  },
+  "kit/lamp_sling_l.png": {
+    "psm": 3
+  },
+  "kit/lamp_sling_r.png": {
+    "psm": 3
+  },
+  "kit/lamp_target.png": {
+    "psm": 3
+  },
+  "kit/lamp_x2.png": {
+    "psm": 3
+  },
+  "kit/lamp_x3.png": {
+    "psm": 3
+  },
+  "kit/lamp_x5.png": {
+    "psm": 3
+  },
+  "kit/plunger.png": {
+    "psm": 5
+  },
+  "kit/ramp_1_1.png": {
+    "psm": 5
+  },
+  "kit/ramp_1_2.png": {
+    "psm": 5
+  },
+  "kit/ramp_1_3.png": {
+    "psm": 5
+  },
+  "kit/ramp_2_0.png": {
+    "psm": 5
+  },
+  "kit/ramp_2_1.png": {
+    "psm": 5
+  },
+  "kit/ramp_2_3.png": {
+    "psm": 5
+  },
+  "kit/ramp_3_0.png": {
+    "psm": 5
+  },
+  "kit/ramp_3_1.png": {
+    "psm": 5
+  },
+  "kit/ramp_4_0.png": {
+    "psm": 5
+  },
+  "kit/ramp_4_1.png": {
+    "psm": 5
+  },
+  "kit/ramp_5_1.png": {
+    "psm": 5
+  },
+  "kit/ramp_5_2.png": {
+    "psm": 5
+  },
+  "kit/spark_lemon.png": {
+    "psm": 3
+  },
+  "kit/spark_mint.png": {
+    "psm": 3
+  },
+  "kit/spark_pink.png": {
+    "psm": 3
+  },
+  "kit/table.png": {
+    "psm": 0
+  }
+}

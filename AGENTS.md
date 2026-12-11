@@ -8,9 +8,14 @@ Architecture and implementation notes belong in `docs/`, not here.
 - Each board has one firmware program that embeds one application: the
   PocketJS recreation of that board's M5Stack factory demo. The StickS3 is
   the exception: its program embeds `apps/sticks3-demos`, a set of demos of
-  the board's hardware, instead of a factory recreation. There is no
-  launcher of installable packages, no Applet packaging and no pocket-shell
-  integration.
+  the board's hardware, instead of a factory recreation. The StopWatch
+  program embeds `apps/stopwatch-spinner`, a fidget spinner, in place of the
+  factory recreation when it is configured with `-DSTOPWATCH_APP=spinner`,
+  `apps/stopwatch-maze`, a tilt maze, with `-DSTOPWATCH_APP=maze`,
+  `apps/stopwatch-pinball`, a pinball table, with `-DSTOPWATCH_APP=pinball`,
+  and `apps/stopwatch-tennis`, a tennis game, with `-DSTOPWATCH_APP=tennis`;
+  the factory recreation stays the default. There is no launcher of
+  installable packages, no Applet packaging and no pocket-shell integration.
 - PocketJS is `third_party/pocketjs`, pinned to `v0.17.0` or a later commit.
 - Every program builds its application in two modes. **JS mode is the
   default**: the app is compiled to a bundle and runs in the QuickJS guest.
@@ -31,8 +36,9 @@ Architecture and implementation notes belong in `docs/`, not here.
   (`m5-bsp-tab5`, `m5-bsp-stopwatch`, `m5-bsp-sticks3`, `m5-bsp-atoms3`,
   `m5-bsp-corep4x`, `m5-pocket-app`), a program (`tab5`, `stopwatch`,
   `sticks3`, `atoms3`, `corep4x`), an app (`tab5-factory`,
-  `stopwatch-factory`, `sticks3-demos`, `atoms3-factory`,
-  `corep4x-factory`), `tools`, `docs` or `deps`. Omit the scope only for
+  `stopwatch-factory`, `stopwatch-spinner`, `stopwatch-maze`,
+  `stopwatch-pinball`, `stopwatch-tennis`, `sticks3-demos`,
+  `atoms3-factory`, `corep4x-factory`), `tools`, `docs` or `deps`. Omit the scope only for
   repository-wide changes.
 - The header is at most 72 characters; the summary is imperative, lower case,
   without a trailing period.
@@ -98,7 +104,14 @@ Architecture and implementation notes belong in `docs/`, not here.
   files under the config's directory.
 - Components that only one program uses: `programs/<board>/components/`.
 - Applications: `apps/<board>-factory/`; the StickS3 demos:
-  `apps/sticks3-demos/`.
+  `apps/sticks3-demos/`; the StopWatch spinner: `apps/stopwatch-spinner/`,
+  with its AOT crate in `programs/stopwatch/aot-spinner/`; the StopWatch
+  maze: `apps/stopwatch-maze/`, with its AOT crate in
+  `programs/stopwatch/aot-maze/`; the StopWatch pinball table:
+  `apps/stopwatch-pinball/`, with its AOT crate in
+  `programs/stopwatch/aot-pinball/`; the StopWatch tennis game:
+  `apps/stopwatch-tennis/`, with its AOT crate in
+  `programs/stopwatch/aot-tennis/`.
 - Build, packaging and repository scripts: `tools/`.
 
 ## C code

@@ -4,7 +4,7 @@
 // and the tool writes one PNG per stop. The images show layout and artwork as
 // the simulator draws them; they are not photographs of a device.
 //
-//   bun tools/screenshots.ts [tab5|stopwatch|sticks3|atoms3|corep4x]...
+//   bun tools/screenshots.ts [tab5|stopwatch|stopwatch-spinner|sticks3|atoms3|corep4x]...
 //
 // Needs the wasm core third_party/pocketjs/platforms/web/pocketjs.wasm
 // (`bun tools/wasm.ts` inside the submodule). Bundles are compiled with
@@ -246,6 +246,34 @@ const tours: Record<string, Tour> = {
       t.tap(233, 233);
       t.run(45);
       t.shot("wheel");
+    },
+  },
+  "stopwatch-spinner": {
+    app: "stopwatch-spinner",
+    viewport: { width: 466, height: 466, rasterDensity: 1 },
+    scale: 1,
+    round: true,
+    run(t) {
+      // Without a board the spinner advances 1/60 s a frame.
+      const stroke = (from: number, to: number, frames: number) => {
+        for (let i = 0; i <= frames; i++) {
+          const a = ((from + ((to - from) * i) / frames) * Math.PI) / 180;
+          t.set("pointerDown", 1);
+          t.set("pointerX", Math.round(233 + 100 * Math.cos(a)));
+          t.set("pointerY", Math.round(233 - 100 * Math.sin(a)));
+          t.run(1);
+        }
+        t.set("pointerDown", 0);
+        t.run(1);
+      };
+      t.run(120);
+      t.shot("rest");
+      // A flick of 150 degrees in 6 frames: about 1,300 rpm.
+      stroke(210, 60, 6);
+      t.run(20);
+      t.shot("ring");
+      t.run(1180);
+      t.shot("blur");
     },
   },
   sticks3: {

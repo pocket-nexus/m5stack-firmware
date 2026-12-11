@@ -1,0 +1,110 @@
+{
+  "kit/ball_albedo.png": {
+    "psm": 3
+  },
+  "kit/ball_diffuse.png": {
+    "psm": 3
+  },
+  "kit/ball_normal.png": {
+    "psm": 3
+  },
+  "kit/ball_shadow.png": {
+    "psm": 3
+  },
+  "kit/ball_spec.png": {
+    "psm": 3
+  },
+  "kit/gem_00.png": {
+    "psm": 3
+  },
+  "kit/gem_01.png": {
+    "psm": 3
+  },
+  "kit/gem_02.png": {
+    "psm": 3
+  },
+  "kit/gem_03.png": {
+    "psm": 3
+  },
+  "kit/gem_04.png": {
+    "psm": 3
+  },
+  "kit/gem_05.png": {
+    "psm": 3
+  },
+  "kit/gem_06.png": {
+    "psm": 3
+  },
+  "kit/gem_07.png": {
+    "psm": 3
+  },
+  "kit/gem_08.png": {
+    "psm": 3
+  },
+  "kit/gem_09.png": {
+    "psm": 3
+  },
+  "kit/gem_10.png": {
+    "psm": 3
+  },
+  "kit/gem_11.png": {
+    "psm": 3
+  },
+  "kit/gem_12.png": {
+    "psm": 3
+  },
+  "kit/gem_13.png": {
+    "psm": 3
+  },
+  "kit/gem_14.png": {
+    "psm": 3
+  },
+  "kit/gem_15.png": {
+    "psm": 3
+  },
+  "kit/glass.png": {
+    "psm": 5
+  },
+  "kit/goal.png": {
+    "psm": 3
+  },
+  "kit/hole_rim.png": {
+    "psm": 3
+  },
+  "kit/hole.png": {
+    "psm": 3
+  },
+  "kit/post_shadow.png": {
+    "psm": 3
+  },
+  "kit/post_top.png": {
+    "psm": 3
+  },
+  "kit/spark_gold.png": {
+    "psm": 3
+  },
+  "kit/spark_teal.png": {
+    "psm": 3
+  },
+  "kit/spark_white.png": {
+    "psm": 3
+  },
+  "kit/start.png": {
+    "psm": 3
+  },
+  "kit/tray.png": {
+    "psm": 0
+  },
+  "kit/wall_h_shadow.png": {
+    "psm": 3
+  },
+  "kit/wall_h_top.png": {
+    "psm": 3
+  },
+  "kit/wall_v_shadow.png": {
+    "psm": 3
+  },
+  "kit/wall_v_top.png": {
+    "psm": 3
+  }
+}

@@ -45,6 +45,22 @@ void m5_pocket_profile_tools_start(void);
 void m5_pocket_profile_sampler_attach(void);
 void m5_pocket_profile_input(uint32_t *buttons, bool *down, float *x, float *y);
 uint32_t m5_pocket_profile_buttons(void);
+/* The accelerometer sample of this frame, in g on the board's axes, on the
+ * app task once per frame. An `i` injection replaces the three values. */
+void m5_pocket_profile_motion(float *ax, float *ay, float *az);
+/* On the app task right after m5_pocket_profile_tick_end: arms a requested
+ * screenshot (`s`) and dumps it once a whole frame was presented. */
+void m5_pocket_profile_after_tick(const m5_pocket_app *app);
+/* Screenshot capture in the display wrapper (profile.c), on the app task.
+ * shot_generation is added to the display's buffer generation: a new value
+ * makes the runtime drop its damage history and repaint the whole frame.
+ * shot_target takes each acquired target; shot_flush copies the regions of
+ * a flush out of it before the display reads or byte-swaps them, and
+ * shot_flushed takes the display's status for that flush. */
+uint64_t m5_pocket_profile_shot_generation(void);
+void m5_pocket_profile_shot_target(const pocket_target *target);
+void m5_pocket_profile_shot_flush(const pocket_rect *regions, size_t count);
+void m5_pocket_profile_shot_flushed(int32_t status);
 /* One log line "N <text>" from the reporter task; callable from any task. */
 void m5_pocket_profile_note(const char *format, ...)
     __attribute__((format(printf, 1, 2)));
@@ -66,6 +82,14 @@ static inline void m5_pocket_profile_input(uint32_t *buttons, bool *down,
   (void)y;
 }
 static inline uint32_t m5_pocket_profile_buttons(void) { return 0; }
+static inline void m5_pocket_profile_motion(float *ax, float *ay, float *az) {
+  (void)ax;
+  (void)ay;
+  (void)az;
+}
+static inline void m5_pocket_profile_after_tick(const m5_pocket_app *app) {
+  (void)app;
+}
 static inline void m5_pocket_profile_note(const char *format, ...) {
   (void)format;
 }

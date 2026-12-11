@@ -21,6 +21,7 @@
 #include "esp_log.h"
 #include "pocket/guest_idf.h"
 #include "pocket/package_source.h"
+#include "pocket/physics.h"
 #include "pocket/textures.h"
 #include <stdlib.h>
 #include <string.h>
@@ -350,4 +351,19 @@ esp_err_t m5_pocket_backend_bind_texture(m5_pocket_app *app, const char *name,
   }
   js->bindings[slot].handle = handle;
   return ESP_OK;
+}
+
+void m5_pocket_backend_motion(m5_pocket_app *app, const float sample[3]) {
+  js_backend *js = app->backend;
+  if (js && js->runtime)
+    (void)pocket_runtime_physics_input(js->runtime, POCKET_PHYSICS_INPUT_TILT,
+                                       sample, 3);
+}
+
+size_t m5_pocket_backend_feedback(m5_pocket_app *app, float *out,
+                                  size_t capacity) {
+  js_backend *js = app->backend;
+  return js && js->runtime
+             ? pocket_runtime_physics_feedback(js->runtime, out, capacity)
+             : 0;
 }

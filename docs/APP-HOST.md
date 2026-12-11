@@ -303,6 +303,31 @@ every frame in both modes, so models can implement swipes and drags from
 register further `pocket_input_source_v1` objects, such as
 `pocket_input_gpio` or `pocket_input_touch`, in both modes.
 
+### Physics input and feedback
+
+An application that lists `ui.physics` runs on the PocketJS diorama engine
+(`third_party/pocketjs/site/content/docs/diorama.md`) in both modes: the JS
+runtime archive installs it, and an AOT crate that enables the `diorama`
+feature of `m5_pocket_aot` installs it before boot. The host connects two
+native ports of the engine, neither of which crosses the guest:
+
+- **Tilt.** `m5_pocket_app_set_motion(app, ax, ay, az)` stores the board's
+  acceleration (g, sensor axes); any task may call it. Before each frame the
+  app task sends the latest sample to the engine
+  (`pocket_runtime_physics_input` in JS mode, `m5_pocket_aot_physics_input` in
+  AOT mode), where a world created with `tilt` turns it into gravity. Nothing
+  is sent before the first sample. The profiler's `i` command replaces the
+  sample while it holds.
+- **Feedback.** After each frame the app task takes every feedback record
+  the engine holds (at most 32) and dispatches each as the program
+  request the application would send: `vibrate <ms> <strength>` or
+  `tone <midi> <seconds>`, through `m5_pocket_bridge_dispatch_request`.
+
+The StopWatch program calls `m5_pocket_app_set_motion` with every BMI270
+sample its sensor task reads (60 Hz). It publishes the `accelX/Y/Z` and
+`gyroX/Y/Z` bridge values in factory builds only: the spinner and the
+diorama games read none of them.
+
 ### Memory and task
 
 | Field | Default | Note |
@@ -622,8 +647,13 @@ a view uses it, which is why the AOT host writes fields directly.
 
 Every frame `Hosted<D>` (in `m5_pocket_aot`) takes the changed bridge values
 and events, calls `value`/`event`, calls `invalidate` when any field changed,
-translates the guest frame into `microts::Input`, runs `frame`, then drains
-`requests()` into the program's request handler.
+translates the guest frame into `microts::Input`, calls `diorama_receive`,
+runs `frame`, calls `diorama_send`, then drains `requests()` into the
+program's request handler. `diorama_receive` and `diorama_send` default to
+nothing; an application that imports `@pocketjs/framework/diorama` implements
+them with `pocket_diorama::pump::Pump` over the generated fields
+`diorama_inbox`, `diorama_tape` and `diorama_images`
+(`programs/stopwatch/aot-maze/src/lib.rs`).
 
 ### Input in AOT mode
 
@@ -744,7 +774,8 @@ profiler wraps, and at the input poll. Log lines:
 | `B boot=<us> int=<bytes> psram=<bytes>` | Time of the backend boot (mount and first frame), free heap after it |
 | `P fps=… frames=… skipped=… slow=… tick=<avg>/<max> hook=… <stage>=<avg>/<max> … strips=… rows=… allocs=… large=… largeB=… stack=… istack=… int=<free>/<min> psram=<free>/<min>` | One period: times in µs per frame; strips and rows flushed, allocations, allocations of 16 KiB or more and their bytes as totals of the period; unused stack of the app task and of the helper task. A staged `pocket_display_esp_lcd` adds `present=… unsynced=… late=… ptime=<µs>`: flushes its presenter sent in the period, those sent without a refresh report, those of which a transfer started when the next scan may have reached its rows, and the longest time from a flush to its last transfer since the start |
 | `S frame=<n> tick=… <stage>=… …` | One frame of at least `PROFILE_SLOW_MS`, at most four per period |
-| `N <text>` | An event: `contact down x y`, `contact up`, `buttons <mask>`, `request <text>`, `flush <status> rows <y>+<height> …` for a flush the display refused |
+| `N <text>` | An event: `contact down x y`, `contact up`, `buttons <mask>`, `request <text>`, `flush <status> rows <y>+<height> …` for a flush the display refused, `shot <w>x<h> <lines> lines <ms> ms` after a screenshot |
+| `S begin …` / `S end …` / `S error …` | A screenshot (`s`), below; written without the `I (<ms>)` prefix |
 
 **Console.** The profiler reads lines from the USB Serial/JTAG port. It
 polls the receive FIFO every 10 ms and does not install the USB Serial/JTAG
@@ -757,12 +788,49 @@ driver.
 | `w <x0> <y0> <x1> <y1> <frames>` | Swipe over `frames` frames, then up |
 | `k <mask> [frames]` | Hold `POCKET_BTN_*` bits (hex); 0 frames holds until `k 0` |
 | `r <request>` | Dispatch a request to the program's handler from the app task |
+| `i <ax> <ay> <az> [frames]` | Accelerometer sample in g on the board's axes (the StopWatch's `accelX/Y/Z`) for `frames` frames; 0 or none holds until `i off` |
+| `i ramp <ax0> <ay0> <az0> <ax1> <ay1> <az1> <frames>` | Linear from the first sample (frame 0) to the second (frame `frames`), then the second until `i off` |
+| `i off` | The board's own accelerometer samples again |
+| `s` | Screenshot of the next presented frame |
 | `c <ms>` | Sample the app task's program counter for `ms`, then dump |
 
 The scripted contact and buttons are merged into the host's input poll. A
 program that also reads its keys elsewhere adds
 `m5_pocket_app_scripted_buttons()` (the StopWatch publishes `keyA`/`keyB`
-from its GPIOs).
+from its GPIOs). An `i` injection replaces the sample passed to
+`m5_pocket_profile_motion()`, which the host calls on the app task once per
+frame; the commands reach the app task at the input poll or at that call,
+whichever comes first in the frame.
+
+**Screenshot.** `s` is taken on the app task. After the tick in which it
+arrived, the profiler allocates a frame-sized copy (434,312 bytes for 466 ×
+466, in PSRAM, freed after the dump). In the next tick its display wrapper
+adds one to the buffer generation that `frame_identity` reports, so the
+runtime drops its damage history and repaints the whole frame, and copies
+every flushed region out of the render target before the display's `flush`
+sees it. A staged `pocket_display_esp_lcd` holds a full-height render buffer
+but renders only the damaged rows into it, so without the repaint the
+buffer is not a whole frame. After the tick whose accepted flushes cover the
+frame, the app task writes:
+
+```
+m5_prof: S begin <width> <height> rgb565le <bytes>
+<base64 of the bytes, 76 characters per line>
+m5_prof: S end <CRC-32 of the bytes, 8 hex digits>
+```
+
+`rgb565le` is the renderer's RGB565 (red in bits 15–11, green 10–5, blue
+4–0), low byte first, rows without padding: the bytes of a staged render
+buffer. A display with `byte_swap` sends them to the panel high byte first.
+A frame that is not whole within 60 ticks, a display that is not RGB565 or a
+failed allocation gives `m5_prof: S error <reason>`. The block goes to the
+USB Serial/JTAG port only (`/dev/usj` when it is the secondary console):
+stdout would also write every byte to the UART primary console at 115200
+baud, about 50 s for one frame. The app task holds the stdout lock for the
+dump, so log lines of other tasks wait until the end line, and it sleeps
+1 ms every 64 lines for the idle task of its core. The repaint and the copy
+fall in that tick's `raster` and `flush`; the dump blocks the app task for
+the transfer (7,620 lines), and the slots it misses count as skipped.
 
 **Sampler.** `c <ms>` runs a 997 µs timer whose interrupt is allocated on the
 app task's core. It reads the interrupted program counter and return address
@@ -776,11 +844,22 @@ ROM address called from `vPortExitCritical`.
 ```sh
 # capture, with console steps: "5s" waits, "@name" starts a section
 python tools/profile.py run <port> run.log --reset @idle 5s @swipe "w 380 233 80 233 12" 3s "c 3000" 6s
+# "shot" saves <section>.png next to the log ("shot NAME" or "shot NAME.png" names it)
+python tools/profile.py run <port> run.log @before 2s shot @ramp "i ramp 0 0 1 0.7 0 0.7 30" 2s shot "i off"
+python tools/profile.py shot <port> frame.png      # one screenshot
 python tools/profile.py table run.log            # stage averages and peaks per section, ms
 python tools/profile.py symbols run.log programs/<board>/build-aot/<project>.elf --stage raster
+python3 tools/profile.py selftest                # decoder test on synthetic dumps, no device
 ```
 
 `run` opens the port without resetting the chip unless `--reset` is given.
+`shot` and the `shot` step check the byte count and the CRC-32, skip lines
+inside the block that are not base64, decode `rgb565le` or `rgb565be` and
+write an 8-bit RGB PNG with the Python standard library (`zlib`, `struct`);
+each channel's top bits repeat into its low bits (31 becomes 255). `run`
+keeps the `S begin` and `S end` lines in the log, not the base64 lines, and
+adds `shot: <path> …` or `shot: <path> failed: <reason>`; a step waits up to
+30 s for the block.
 
 ## Validation
 

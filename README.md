@@ -42,7 +42,7 @@ builds in two modes:
 | Board | SoC and memory | Display | Application | Modes |
 | --- | --- | --- | --- | --- |
 | [Tab5](programs/tab5/README.md) | ESP32-P4 (+ ESP32-C6 radio), 32 MB PSRAM, 16 MB flash | 5" 720×1280 MIPI-DSI, touch; UI in landscape | [Factory demo](apps/tab5-factory/README.md): startup animation, launcher, 15 panel windows | JS, AOT |
-| [StopWatch](programs/stopwatch/README.md) (C152) | ESP32-S3, 8 MB PSRAM, 16 MB flash | 1.75" 466×466 round AMOLED, touch | [Factory demo](apps/stopwatch-factory/README.md): launcher and the nine applications it opens | JS, AOT |
+| [StopWatch](programs/stopwatch/README.md) (C152) | ESP32-S3, 8 MB PSRAM, 16 MB flash | 1.75" 466×466 round AMOLED, touch | [Factory demo](apps/stopwatch-factory/README.md): launcher and the nine applications it opens; with `-DSTOPWATCH_APP=` `spinner`, `maze`, `pinball` or `tennis`, a [fidget spinner](apps/stopwatch-spinner/README.md), a [tilt maze](apps/stopwatch-maze/README.md), a [pinball table](apps/stopwatch-pinball/README.md) or a [tennis game](apps/stopwatch-tennis/README.md), drawn from pictures baked in Blender | JS, AOT |
 | [StickS3](programs/sticks3/README.md) (K150) | ESP32-S3, 8 MB PSRAM, 8 MB flash | 1.14" 135×240 IPS | [Board demos](apps/sticks3-demos/README.md): marble maze, dice, reaction timer, snake, spirit level, sound meter, metronome | JS, AOT |
 | [CoreP4X](programs/corep4x/README.md) (C157) | ESP32-P4 (chip revision 3), 32 MB PSRAM, 16 MB flash | 2.64" 480×480 MIPI-DSI, touch | [Factory demo](apps/corep4x-factory/README.md): startup, info and function screens, 14 function windows | JS, AOT |
 | [AtomS3, AtomS3R](programs/atoms3/README.md) | ESP32-S3, no PSRAM, 8 MB flash (AtomS3R: 8 MB PSRAM, not used) | 0.85" 128×128 IPS | [Factory demo](apps/atoms3-factory/README.md): Wi-Fi, I2C, UART, PWM, ADC, IR and IMU functions | AOT only |
@@ -83,6 +83,13 @@ board](#preview-without-a-board)).
 | <img src="docs/images/stopwatch-launcher.png" alt="StopWatch launcher" width="220"> | <img src="docs/images/stopwatch-watch-classic.png" alt="Classic watch face" width="220"> | <img src="docs/images/stopwatch-watch-flow.png" alt="Number flow watch face" width="220"> |
 | **Big number watch face** | **Stopwatch with laps** | **Lucky wheel** |
 | <img src="docs/images/stopwatch-watch-big.png" alt="Big number watch face" width="220"> | <img src="docs/images/stopwatch-stopwatch.png" alt="Stopwatch with two laps" width="220"> | <img src="docs/images/stopwatch-wheel.png" alt="Lucky wheel with seven options" width="220"> |
+
+**Fidget spinner** (`-DSTOPWATCH_APP=spinner`): at rest, at 1,291 rpm and at
+413 rpm.
+
+| At rest | 1,291 rpm | 413 rpm |
+| :---: | :---: | :---: |
+| <img src="docs/images/stopwatch-spinner-rest.png" alt="Fidget spinner at rest" width="220"> | <img src="docs/images/stopwatch-spinner-ring.png" alt="Fidget spinner at 1,291 rpm" width="220"> | <img src="docs/images/stopwatch-spinner-blur.png" alt="Fidget spinner at 413 rpm" width="220"> |
 
 ### StickS3
 
@@ -238,7 +245,7 @@ the screenshots above:
 
 ```sh
 (cd third_party/pocketjs && bun tools/wasm.ts)   # once: builds the wasm core
-bun tools/screenshots.ts                         # all boards, or: tab5 stopwatch sticks3 atoms3 corep4x
+bun tools/screenshots.ts                         # all boards, or: tab5 stopwatch stopwatch-spinner sticks3 atoms3 corep4x
 ```
 
 The tool compiles each application into `.pocket-build/screenshots/`, drives
@@ -277,7 +284,7 @@ platforms/esp-idf/m5_bsp_<board>   board support taken from M5Stack sources
 ## Repository layout
 
 ```text
-apps/                     the five applications (TSX/TS sources, fonts, images)
+apps/                     the nine applications (TSX/TS sources, fonts, images)
 programs/<board>/         ESP-IDF projects: main, sdkconfig.defaults, partitions, AOT crate
 platforms/esp-idf/        board support components and the shared application host
 platforms/rust/           shared Rust crates of the AOT mode
@@ -287,9 +294,9 @@ tools/                    Pocket CLI launcher, formatter, screenshots, frame pro
 docs/                     reference documentation
 ```
 
-`third_party/pocketjs` is pinned to commit `4f0dabf5` of
-[pocket-nexus/pocketjs](https://github.com/pocket-nexus/pocketjs), after the
-`v0.17.0` release.
+`third_party/pocketjs` is pinned to a commit of
+[pocket-nexus/pocketjs](https://github.com/pocket-nexus/pocketjs) after the
+`v0.17.0` release; the submodule records which.
 
 ## Known limits
 
@@ -341,4 +348,6 @@ engineering conventions; the main points:
 sources keep their original copyright and license (MIT, Apache-2.0,
 BSD-2-Clause, BSD-3-Clause). The fonts carry their own licenses next to them in
 `apps/<app>/fonts/`: Montserrat, Maple Mono and Commissioner (SIL Open Font
-License 1.1) and efont (BSD-style).
+License 1.1) and efont (BSD-style). The fidget spinner's 3D model and the
+frames baked from it were generated with Meshy; their provenance is in
+[apps/stopwatch-spinner/README.md](apps/stopwatch-spinner/README.md#asset-provenance).

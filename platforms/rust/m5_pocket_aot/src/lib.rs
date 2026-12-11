@@ -36,9 +36,11 @@ mod sys;
 pub use fields::Field;
 pub use host::M5Host;
 pub use instance::{
-    cadence_hz, create, destroy, free_texture, register_image, skip, tick, upload_texture,
-    AotConfig, AppFacts, Hosted,
+    cadence_hz, create, destroy, free_texture, physics_feedback, physics_input, register_image, skip,
+    tick, upload_texture, AotConfig, AppFacts, Hosted,
 };
+#[cfg(feature = "diorama")]
+pub use pocket_diorama;
 pub use sys::log;
 
 use alloc::{string::String, vec::Vec};
@@ -67,6 +69,13 @@ pub trait DeviceApp: Sized + 'static {
     /// The `device.ts` request queue (`device_requests_mut()`), drained after
     /// every frame.
     fn requests(&mut self) -> Option<&mut Vec<String>>;
+    /// Before `frame`: the diorama engine's events into the compiled
+    /// `@pocketjs/framework/diorama` module (`diorama_inbox`). An app with a
+    /// diorama implements it with `pocket_diorama::pump::Pump::receive`.
+    fn diorama_receive(&mut self) {}
+    /// After `frame`: the module's tape (`diorama_tape`, with the names of
+    /// `diorama_images`) to the engine (`Pump::send_resolved`).
+    fn diorama_send(&mut self) {}
 }
 
 /// Define the `m5_pocket/aot.h` functions for one [`DeviceApp`].
@@ -125,6 +134,22 @@ macro_rules! export_app {
             handle: i32,
         ) {
             unsafe { $crate::free_texture::<$app>(app, handle) }
+        }
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn m5_pocket_aot_physics_input(
+            app: *mut ::core::ffi::c_void,
+            values: *const f32,
+            count: usize,
+        ) {
+            unsafe { $crate::physics_input::<$app>(app, values, count) }
+        }
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn m5_pocket_aot_physics_feedback(
+            app: *mut ::core::ffi::c_void,
+            out: *mut f32,
+            capacity: usize,
+        ) -> usize {
+            unsafe { $crate::physics_feedback::<$app>(app, out, capacity) }
         }
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn m5_pocket_aot_register_image(
