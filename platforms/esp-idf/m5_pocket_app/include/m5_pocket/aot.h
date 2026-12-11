@@ -56,6 +56,14 @@ int32_t m5_pocket_aot_upload_texture(m5_pocket_aot *app, const void *pixels,
 void m5_pocket_aot_free_texture(m5_pocket_aot *app, int32_t handle);
 int32_t m5_pocket_aot_register_image(m5_pocket_aot *app, const char *name,
                                      size_t name_length, int32_t handle);
+/* The physics engine's native ports, on the app task between frames: one
+ * tilt sample (`count` floats, g in sensor axes) in; up to `capacity` floats
+ * of feedback records (four floats each: kind, a, b, c) out, returning the
+ * floats written. No-ops for an application without ui.physics. */
+void m5_pocket_aot_physics_input(m5_pocket_aot *app, const float *values,
+                                 size_t count);
+size_t m5_pocket_aot_physics_feedback(m5_pocket_aot *app, float *out,
+                                      size_t capacity);
 
 #ifdef __cplusplus
 }

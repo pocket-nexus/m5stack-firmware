@@ -68,8 +68,12 @@ impl<D: DeviceApp> AotApp for Hosted<D> {
         }
         sys::enter(sys::stage::TRANSLATE);
         let input = self.input.translate(frame, app.ui_mut());
+        // The diorama engine's events into the model before its frame, the
+        // model's tape to the engine after it (DeviceApp::diorama_*).
+        app.diorama_receive();
         sys::enter(sys::stage::APP_INPUT);
         app.frame(&input);
+        app.diorama_send();
         // Requests the frame queued, in order.
         sys::enter(sys::stage::REQUESTS);
         if let Some(requests) = app.requests() {
@@ -115,6 +119,10 @@ unsafe fn build<D: DeviceApp>(config: &AotConfig, facts: AppFacts) -> Option<Ins
         Ok(runtime) => runtime,
         Err(error) => return fail("Runtime::new", error),
     };
+    #[cfg(feature = "diorama")]
+    if let Err(error) = runtime.set_physics(Box::new(pocket_diorama::Diorama::new())) {
+        return fail("set_physics", error);
+    }
     let (guest, app) = AotGuest::<Hosted<D>>::new();
     if let Err(error) = runtime.set_guest(Box::new(guest)) {
         return fail("set_guest", error);
@@ -309,6 +317,34 @@ pub unsafe fn upload_texture<D: DeviceApp>(
 /// As [`with_ui`].
 pub unsafe fn free_texture<D: DeviceApp>(app: *mut c_void, handle: i32) {
     unsafe { with_ui::<D, _>(app, |ui| ui.core_mut().free_texture(handle)) };
+}
+
+/// `m5_pocket_aot_physics_input`: one tilt sample into the physics engine.
+///
+/// # Safety
+/// As [`with_ui`]; `values` holds `count` floats.
+pub unsafe fn physics_input<D: DeviceApp>(app: *mut c_void, values: *const f32, count: usize) {
+    if values.is_null() || count == 0 || count > 16 {
+        return;
+    }
+    let values = unsafe { core::slice::from_raw_parts(values, count) };
+    // PHYSICS_INPUT.tilt
+    unsafe { with_ui::<D, _>(app, |ui| ui.core_mut().physics_input(1, values)) };
+}
+
+/// `m5_pocket_aot_physics_feedback`: the floats of feedback records written.
+///
+/// # Safety
+/// As [`with_ui`]; `out` has room for `capacity` floats.
+pub unsafe fn physics_feedback<D: DeviceApp>(app: *mut c_void, out: *mut f32, capacity: usize) -> usize {
+    if out.is_null() {
+        return 0;
+    }
+    let mut records = alloc::vec::Vec::new();
+    unsafe { with_ui::<D, _>(app, |ui| ui.core_mut().physics_take_feedback(&mut records)) };
+    let n = records.len().min(capacity / 4 * 4);
+    unsafe { core::ptr::copy_nonoverlapping(records.as_ptr(), out, n) };
+    n
 }
 
 /// `m5_pocket_aot_register_image`: a POCKET_STATUS_* code.

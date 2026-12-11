@@ -250,6 +250,14 @@ uint32_t m5_pocket_app_scripted_buttons(void);
  * before the backend booted. */
 pocket_runtime *m5_pocket_app_runtime(m5_pocket_app *app);
 
+/* The board's acceleration, in g in its sensor axes, for the physics
+ * engine's tilt channel (ui.physics, PHYSICS_INPUT.tilt). Any task may call
+ * it; the app task sends the latest sample to the engine before each frame,
+ * in both modes, without a guest call. A world the application created with
+ * `tilt` turns it into gravity. The frame profiler's `i` command replaces
+ * the sample while it holds. */
+void m5_pocket_app_set_motion(m5_pocket_app *app, float ax, float ay, float az);
+
 /* Most image names m5_pocket_app_set_texture binds at once. */
 #define M5_POCKET_APP_TEXTURES_MAX 8
 

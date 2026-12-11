@@ -69,3 +69,15 @@ esp_err_t m5_pocket_backend_bind_texture(m5_pocket_app *app, const char *name,
              ? ESP_OK
              : ESP_ERR_INVALID_STATE;
 }
+
+void m5_pocket_backend_motion(m5_pocket_app *app, const float sample[3]) {
+  if (app->backend)
+    m5_pocket_aot_physics_input(app->backend, sample, 3);
+}
+
+size_t m5_pocket_backend_feedback(m5_pocket_app *app, float *out,
+                                  size_t capacity) {
+  return app->backend
+             ? m5_pocket_aot_physics_feedback(app->backend, out, capacity)
+             : 0;
+}

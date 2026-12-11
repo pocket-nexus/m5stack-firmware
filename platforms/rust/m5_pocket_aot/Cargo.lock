@@ -45,6 +45,7 @@ name = "m5-pocket-aot"
 version = "0.1.0"
 dependencies = [
  "microts",
+ "pocket-diorama",
  "pocket-drivers",
  "pocket-raster",
  "pocket-render-esp-ppa",
@@ -62,6 +63,14 @@ dependencies = [
  "pocketjs-core",
  "portable-atomic",
  "ryu-js",
+]
+
+[[package]]
+name = "pocket-diorama"
+version = "0.17.0"
+dependencies = [
+ "pocket-physics",
+ "pocketjs-core",
 ]
 
 [[package]]
@@ -84,6 +93,13 @@ version = "0.17.0"
 dependencies = [
  "pocket-drivers",
  "pocket-spec",
+]
+
+[[package]]
+name = "pocket-physics"
+version = "0.17.0"
+dependencies = [
+ "pocketjs-core",
 ]
 
 [[package]]

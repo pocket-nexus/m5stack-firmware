@@ -123,7 +123,12 @@ static int32_t wrap_descriptor(void *context, pocket_display_descriptor *out) {
 static int32_t wrap_identity(void *context, pocket_buffer_identity *out) {
   (void)context;
   m5_pocket_profile_stage(M5_POCKET_STAGE_DAMAGE);
-  return P.inner->frame_identity(P.inner_context, out);
+  const int32_t status = P.inner->frame_identity(P.inner_context, out);
+  /* A screenshot changes the generation: the runtime drops its damage
+   * history and repaints the whole frame. */
+  if (status == POCKET_STATUS_OK)
+    out->generation += m5_pocket_profile_shot_generation();
+  return status;
 }
 
 static int32_t wrap_acquire(void *context, const pocket_rect *region,
@@ -134,6 +139,8 @@ static int32_t wrap_acquire(void *context, const pocket_rect *region,
   const int32_t status = P.inner->acquire(P.inner_context, region, out);
   if (P.in_tick)
     P.frame.strips++;
+  if (status == POCKET_STATUS_OK)
+    m5_pocket_profile_shot_target(out);
   m5_pocket_profile_stage(M5_POCKET_STAGE_RASTER);
   return status;
 }
@@ -149,7 +156,10 @@ static int32_t wrap_flush(void *context, const pocket_rect *regions,
       r = (const pocket_rect *)((const uint8_t *)r + r->struct_size);
     }
   }
+  /* Before the display's flush: a direct display swaps the bytes in place. */
+  m5_pocket_profile_shot_flush(regions, count);
   const int32_t status = P.inner->flush(P.inner_context, regions, count, token);
+  m5_pocket_profile_shot_flushed(status);
   if (status != POCKET_STATUS_OK && regions) {
     /* The rows the display refused, for the frame error that follows. */
     char rows[80];

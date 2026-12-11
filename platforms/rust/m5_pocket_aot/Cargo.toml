@@ -16,6 +16,13 @@ microts = { path = "../../../third_party/pocketjs/engine/microts-runtime", featu
 pocket-drivers = { path = "../../../third_party/pocketjs/engine/drivers" }
 pocket-raster = { path = "../../../third_party/pocketjs/engine/raster" }
 pocket-runtime = { path = "../../../third_party/pocketjs/engine/runtime" }
+pocket-diorama = { path = "../../../third_party/pocketjs/engine/diorama", optional = true }
+
+[features]
+# Install the ui.physics engine (pocket-diorama over pocket-physics) before
+# boot, for an application that lists ui.physics. Without it the physics
+# ports below are no-ops and the engine is not linked.
+diorama = ["dep:pocket-diorama"]
 
 # ESP32-P4: the C pocket_render_esp_ppa component calls the PPA renderer
 # factory that the JS-mode runtime archive also exports.

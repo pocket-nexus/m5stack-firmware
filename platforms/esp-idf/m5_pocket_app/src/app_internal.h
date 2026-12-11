@@ -31,6 +31,10 @@ struct m5_pocket_app {
   esp_err_t start_result;
   atomic_bool stop;
   m5_pocket_app_stats stats;
+  /* The latest m5_pocket_app_set_motion sample, under motion_lock. */
+  portMUX_TYPE motion_lock;
+  float motion[3];
+  bool motion_set;
   /* Image names m5_pocket_app_set_texture bound, with their handles. */
   struct {
     char *name;
@@ -63,3 +67,10 @@ void m5_pocket_backend_free_texture(m5_pocket_app *app, int32_t handle);
 esp_err_t m5_pocket_backend_bind_texture(m5_pocket_app *app, const char *name,
                                          int32_t handle);
 pocket_runtime *m5_pocket_backend_runtime(m5_pocket_app *app);
+/* The physics engine's native ports (pocket/physics.h in JS mode, the AOT
+ * library's m5_pocket_aot_physics_* in AOT mode), on the app task between
+ * frames: one tilt sample in; up to `capacity` floats of feedback records
+ * (POCKET_DIORAMA_FEEDBACK_WORDS each) out, returning the floats written. */
+void m5_pocket_backend_motion(m5_pocket_app *app, const float sample[3]);
+size_t m5_pocket_backend_feedback(m5_pocket_app *app, float *out,
+                                  size_t capacity);
