@@ -27,7 +27,8 @@ the sparks every tick.
 | KEYA (yellow, left) | Left flipper, while held |
 | KEYB (blue, right) | Right flipper, while held; on the title or game-over card, a new game |
 | KEYB with a ball in the shooter lane | Pulls the plunger (22 px at 30 px/s); releasing it fires the ball, faster the farther it was pulled (62 /s × pull, at most 1,700 px/s) |
-| Tap with a ball in the shooter lane | Pulls the plunger all the way for 0.74 s and lets go |
+| Touch with a ball in the shooter lane | Pulls the plunger while the finger is down and lets go at the up edge; a touch shorter than 180 ms pulls it all the way (0.74 s) and lets go |
+| Touch during play | Holds the flipper on that half of the screen (x < 233: left, else right) up until the finger lifts; none while TILT |
 | Tap on the title or game-over card | A new game |
 | A shove of the watch | A nudge: the ball gets −280 px/s per g of jolt past 0.5 g, at most one per 0.35 s |
 | Both keys held 2 s with no ball on the playfield | The game ends and the title shows |
@@ -37,7 +38,10 @@ reach the runtime's input frame, and the runtime sends the held button bits
 to the diorama engine before every frame's ticks; the flippers and the
 plunger are drives bound to those bits (`dio.flipper(..., BUTTON_A, ...)`).
 The model only binds and unbinds them (the plunger answers KEYB only while a
-ball waits in the lane; TILT unbinds the flippers).
+ball waits in the lane; TILT unbinds the flippers). A touch reaches the
+model through the device bridge, so a touch-held flipper or plunger starts
+one frame later than a key: the model sends `dio.drive` at the touch's down
+and up edges, and the engine ORs that hold with the bound button bits.
 
 **The factory's home gesture.** The factory application returns to its home
 screen when A and B are held together for 500 ms. Holding both flippers up

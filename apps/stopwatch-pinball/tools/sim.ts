@@ -276,6 +276,10 @@ function run(steps: readonly Step[]): void {
         step({ x: 233, y: 300 });
         step();
         break;
+      case "touch":
+        for (let i = 0; i < s.frames; i++) step({ x: s.x, y: s.y });
+        step();
+        break;
       case "keys":
         keyA = s.a;
         keyB = s.b;

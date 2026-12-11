@@ -1,19 +1,22 @@
 // Root model of the pinball table: game flow, scoring, the multiplier, the
 // target bank, ramps and the saucer's extra ball, TILT, the high score and
 // the HUD signals. The table (scene.ts) is data for the native diorama
-// engine; this module reacts to the engine's events and to the keys' edges.
-// It never moves the ball or a flipper: the flippers and the plunger follow
-// the keys natively, and collisions, kicks, lamps flashing on hits, sounds,
-// motor pulses and sparks all run in the engine every tick. A frame without
-// an event and without a key edge writes nothing to the tape.
+// engine; this module reacts to the engine's events and to the keys' and the
+// touch's edges. It never moves the ball: the flippers and the plunger follow
+// the keys natively, a touch holds them through `dio.drive` at its down and up
+// edges, and collisions, kicks, lamps flashing on hits, sounds, motor pulses
+// and sparks all run in the engine every tick. A frame without an event, a
+// key edge or a touch edge writes nothing to the tape.
 //
 // Flow: TITLE → KEYB (or a tap) starts a game of BALLS balls → PLUNGE: the
-// ball waits on the plunger, KEYB pulls it (a tap pulls it for you) → PLAY
-// once it leaves the lane → DRAIN when it falls past the flippers: the next
-// ball, or the same one with a shoot-again → OVER after the last ball, then
-// TITLE. Holding both keys for QUIT_HOLD_MS when no ball is on the playfield
-// (title, game over, or a ball waiting in the lane) returns to the title;
-// with a ball in play the keys only hold the flippers up.
+// ball waits on the plunger, KEYB or a touch pulls it (a tap pulls it all the
+// way for you) → PLAY once it leaves the lane, where a touch holds the
+// flipper on its half of the screen up → DRAIN when it falls past the
+// flippers: the next ball, or the same one with a shoot-again → OVER after
+// the last ball, then TITLE. Holding both keys for QUIT_HOLD_MS when no ball
+// is on the playfield (title, game over, or a ball waiting in the lane)
+// returns to the title; with a ball in play the keys only hold the flippers
+// up.
 import { createSignal } from "solid-js";
 import { f32, f64, frames, i32, imod, len } from "@pocketjs/framework/solid/std";
 import * as dio from "@pocketjs/framework/diorama";
@@ -49,14 +52,23 @@ const OVER: i32 = 4;
  *  Timers count measured frame intervals: the StopWatch paces frames on its
  *  panel's refresh, about 59.3 Hz. */
 const AUTO_PULL_MS: f64 = 740.0;
+/** A touch shorter than this on the plunger is a tap: the plunger keeps
+ *  pulling to AUTO_PULL_MS and lets go. A longer touch lets go at the up edge. */
+const TAP_MS: f64 = 180.0;
+/** Touches left of this x lift the left flipper, the rest the right one. */
+const MID_X: i32 = 233;
+/** Which flipper a touch holds: none, left, right. */
+const TOUCH_NONE: i32 = 0;
+const TOUCH_LEFT: i32 = 1;
+const TOUCH_RIGHT: i32 = 2;
 
 export const [ballText, setBallText] = createSignal<string>("FREE PLAY");
 export const [multText, setMultText] = createSignal<string>("HI 0");
 export const [message, setMessage] = createSignal<string>("MOON GARDEN");
-export const [detail, setDetail] = createSignal<string>("Press B to play");
+export const [detail, setDetail] = createSignal<string>("Tap to play");
 export const [showMessage, setShowMessage] = createSignal<boolean>(true);
 /** The apron's centre text: a notice for NOTICE_MS, else the status. */
-export const [notice, setNotice] = createSignal<string>("PRESS B");
+export const [notice, setNotice] = createSignal<string>("TAP TO PLAY");
 /** Index of the hidden kit image (KitImages.tsx); it stays 0. */
 export const [kitIndex, setKitIndex] = createSignal<i32>(0);
 
@@ -83,6 +95,12 @@ let autoPull: f64 = 0.0;
 let lastKeyA = false;
 let lastKeyB = false;
 let lastDown = false;
+/** The plunger follows a touch that started in PLUNGE, for touchMs so far. */
+let pulling = false;
+let touchMs: f64 = 0.0;
+let touchSide: i32 = 0;
+/** The flip hint shows once per game, when the first ball enters play. */
+let hinted = false;
 let bothMs: f64 = 0.0;
 let sound = true;
 let haptics = true;
@@ -109,10 +127,13 @@ const NOTICE_MS: f64 = 1400.0;
 /** The centre text when no notice shows. */
 function status(): string {
   if (state === TITLE) {
-    return "PRESS B";
+    return "TAP TO PLAY";
   }
   if (state === OVER) {
-    return "PRESS B";
+    return "TAP TO PLAY";
+  }
+  if (state === PLUNGE) {
+    return "TAP TO LAUNCH";
   }
   if (tilted) {
     return "TILT";
@@ -191,7 +212,7 @@ function title(): void {
   setMultText(`HI ${high}`);
   refreshNotice();
   setMessage("MOON GARDEN");
-  setDetail(high > 0 ? `High score ${high}` : "Press B to play");
+  setDetail(high > 0 ? `High score ${high}` : "Tap to play");
   setShowMessage(true);
 }
 
@@ -199,6 +220,7 @@ function startGame(): void {
   score = 0;
   ballNumber = 1;
   shootAgain = false;
+  hinted = false;
   setShowMessage(false);
   showScore(0);
   newBall();
@@ -359,7 +381,14 @@ function indexOf(list: i32[], id: i32): i32 {
 function live(): void {
   if (state === PLUNGE) {
     scene.armPlunger(false);
+    pulling = false;
     enter(PLAY);
+    if (!hinted) {
+      hinted = true;
+      say("TAP SIDES TO FLIP");
+    } else {
+      refreshNotice();
+    }
   }
 }
 
@@ -405,6 +434,16 @@ function events(now: f64): void {
 
 // ---- input ----------------------------------------------------------------------
 
+/** Let go of the flipper a touch holds up. */
+function releaseFlipper(): void {
+  if (touchSide === TOUCH_LEFT) {
+    dio.drive(scene.flipperL, false);
+  } else if (touchSide === TOUCH_RIGHT) {
+    dio.drive(scene.flipperR, false);
+  }
+  touchSide = TOUCH_NONE;
+}
+
 function input(dt: f64): void {
   const keyA = device.keyA;
   const keyB = device.keyB;
@@ -422,12 +461,37 @@ function input(dt: f64): void {
   } else {
     bothMs = 0.0;
   }
+  const up = !down && lastDown;
   if ((state === TITLE || (state === OVER && stateMs > 800.0)) && (pressB || tap) && !keyA) {
     startGame();
-  } else if (state === PLUNGE && tap && autoPull <= 0.0) {
-    // A tap pulls the plunger all the way and lets go.
-    autoPull = AUTO_PULL_MS;
-    dio.drive(scene.plunger, true);
+  } else if (state === PLUNGE) {
+    // A touch pulls the plunger while it is held; a tap pulls it all the way
+    // and lets go.
+    if (tap && autoPull <= 0.0 && !pulling) {
+      pulling = true;
+      touchMs = 0.0;
+      dio.drive(scene.plunger, true);
+    } else if (pulling && down) {
+      touchMs = touchMs + dt;
+    } else if (pulling && up) {
+      pulling = false;
+      if (touchMs < TAP_MS) {
+        autoPull = AUTO_PULL_MS - touchMs;
+      } else {
+        dio.drive(scene.plunger, false);
+      }
+    }
+  } else if (state === PLAY && !tilted) {
+    // A touch on either half of the screen holds that side's flipper up.
+    if (tap && touchSide === TOUCH_NONE) {
+      touchSide = device.pointerX < MID_X ? TOUCH_LEFT : TOUCH_RIGHT;
+      dio.drive(touchSide === TOUCH_LEFT ? scene.flipperL : scene.flipperR, true);
+    } else if (up) {
+      releaseFlipper();
+    }
+  }
+  if (touchSide !== TOUCH_NONE && (state !== PLAY || tilted)) {
+    releaseFlipper();
   }
   lastKeyA = keyA;
   lastKeyB = keyB;
