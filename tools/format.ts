@@ -3,6 +3,7 @@
 //   bun run format:check     exit 1 when any file differs
 // Tracked and untracked (non-ignored) files are included; third_party/ is not.
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
@@ -17,7 +18,7 @@ if (listed.status !== 0) {
   process.stderr.write(listed.stderr);
   process.exit(listed.status ?? 1);
 }
-const files = [...new Set(listed.stdout.split("\0").filter(Boolean))];
+const files = [...new Set(listed.stdout.split("\0").filter(Boolean))].filter(file => existsSync(join(root, file)));
 const clangFormat = join(root, "node_modules", ".bin", "clang-format");
 const mode = check ? ["--dry-run", "--Werror"] : ["-i"];
 let failed = false;

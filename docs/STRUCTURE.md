@@ -2,48 +2,52 @@
 
 ```text
 m5stack-firmware/
-├─ third_party/pocketjs/      PocketJS checkout pinned to 4f0dabf5, after v0.17.0 (submodule)
-├─ platforms/esp-idf/         ESP-IDF components owned by this repository
-│  ├─ m5_bsp_<board>/         board support taken from M5Stack sources
-│  └─ m5_pocket_app/          application host: JS/AOT mode, device bridge,
-│                             display and input composition
-├─ platforms/rust/
-│  ├─ m5_pocket_aot/          AOT host crate: runtime, adapters, bridge
-│  └─ m5_pocket_aot_build/    build-script helper of the per-app AOT crates
-├─ programs/<board>/          IDF project: main, host contract,
-│                             sdkconfig.defaults, partitions
-│  └─ aot/                    the program's AOT library crate
-├─ apps/<board>-factory/      factory demo application (TSX views, TS models),
-│                             its host config (with app.fonts) and fonts/
-├─ apps/sticks3-demos/        StickS3 application: demos of the board in place
-│                             of a factory recreation, same layout
-├─ tests/                     aot-smoke (both modes, both targets) and tool tests
-├─ tools/                     Pocket CLI launcher, formatter, frame profiler host
-│                             tool, simulator screenshots (screenshots.ts)
-└─ docs/                      reference documentation (APP-HOST.md: the host)
-   └─ images/                 README screenshots, written by tools/screenshots.ts
+├─ third_party/pocketjs/          PocketJS checkout pinned to 046a8999 (submodule)
+├─ apps/
+│  ├─ tab5-factory/               Tab5 factory demo (TSX/TS, fonts, images)
+│  │  ├─ pocket.host.config.ts    composes @pocketjs/targets/m5stack-tab5 + tab5_sound
+│  │  └─ native/tab5_sound/       app-local MP3 sound & record-test plugin
+│  ├─ stopwatch-factory/          StopWatch factory demo (TSX/TS, fonts, images)
+│  │  ├─ pocket.host.config.ts    composes @pocketjs/targets/m5stack-stopwatch + plugin
+│  │  └─ native/stopwatch_factory/ app-local services, badge HTTP AP, FFT spectrum
+│  ├─ sticks3-demos/              StickS3 hardware demos (UI only, zero local C code)
+│  ├─ corep4x-factory/            CoreP4X factory demo (TSX/TS, fonts, images)
+│  │  ├─ pocket.host.config.ts    composes @pocketjs/targets/m5stack-corep4x + plugin
+│  │  └─ native/corep4x_factory/  app-local demo services, audio/IMU/canvas, SPIFFS assets
+│  └─ atoms3-factory/             AtomS3/AtomS3R factory demo (UI only, zero local C code)
+├─ tests/
+│  └─ fonts/                      per-app font check (`check.ts`, `default-fixture/`) and atlas budgets
+├─ tools/                         Pocket CLI launcher, formatter, frame profiler, screenshots
+└─ docs/                          reference documentation and simulator screenshots
 ```
 
 ## Ownership
 
-**Board support is per board and has no PocketJS dependency.**
-`m5_bsp_<board>` brings up the hardware (power, I2C, expanders, panel, touch,
-buttons, sensors, audio) and returns ESP-IDF handles.
+**Board BSPs, host runtime glue, and reusable peripheral modules live in
+[`@pocketjs/targets`](https://github.com/pocket-nexus/pocket-targets).**
+Installed as a dependency in `package.json`, `@pocketjs/targets` owns:
 
-**The program composes and configures.** `programs/<board>/main` creates the
-board devices, wraps them in PocketJS display and input drivers and starts the
-application. `programs/<board>/pocket.host.json` is the board's host
-contract. The application's `pocket.host.config.ts` names that contract by
-relative path and holds the application in its `app` section; it lives beside
-the sources because the Pocket CLI rejects `..` in the app entry path and the
-AOT model check covers only files under the config's directory.
+- The five M5Stack board BSPs (`m5_bsp_tab5`, `m5_bsp_stopwatch`,
+  `m5_bsp_sticks3`, `m5_bsp_corep4x`, `m5_bsp_atoms3`), host entry points,
+  `sdkconfig.defaults`, and partition tables.
+- The shared ESP-IDF application host (`m5_pocket_app`, `m5_pocket_aot`,
+  `m5_pocket_aot_build`, and the `@pocketjs/targets/bridge` JS bridge).
+- Reusable peripheral modules (`m5stackTab5Peripherals`,
+  `m5stackStickS3Peripherals`, `m5stackAtomS3Peripherals`).
+- The ESP-IDF staging, autolink C hook code generator, AOT Cargo workspace
+  generator, and `esptool` merge/flash adapter invoked by `pocket build`.
 
-**The application host is shared.** `m5_pocket_app` runs the program's one
-application in the mode Kconfig selects (`CONFIG_M5_POCKET_APP_MODE_JS`, the
-default, or `CONFIG_M5_POCKET_APP_MODE_AOT`) with the board's display and
-inputs, and moves board values and application requests through the device
-bridge. See [APP-HOST.md](APP-HOST.md).
+**This repository owns the five applications and their product-local plugins.**
+Each application's `pocket.host.config.ts` imports a board target from
+`@pocketjs/targets/<board>` and calls `.compose({ mode, modules, aot })` to
+attach board peripheral modules and any app-local `defineNativeModule()` plugin
+under `apps/<app>/native/`.
 
-**The application is one TSX/TS project per board.** Its sources stay inside
-the MicroTS admission subset so the same files build in JS mode and in AOT
-mode.
+- `apps/sticks3-demos` and `apps/atoms3-factory` carry zero C or Rust code.
+- `apps/tab5-factory`, `apps/stopwatch-factory`, and `apps/corep4x-factory`
+  keep only product-specific services and embedded factory media under
+  `apps/<app>/native/`.
+
+**The application is one TSX/TS project per board.** Sources stay inside the
+MicroTS admission subset so the same files build in JS mode and in AOT mode
+(`POCKET_MODE=js` or `POCKET_MODE=aot`).

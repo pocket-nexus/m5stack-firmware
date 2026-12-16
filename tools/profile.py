@@ -7,8 +7,8 @@ Run with the ESP-IDF Python environment (pyserial, the target's addr2line):
       Capture the device log into LOG and run console steps:
         "5s"      wait 5 seconds
         "@name"   start a section (a marker line "### name" in the log)
-        other     one console line, see platforms/esp-idf/m5_pocket_app/
-                  src/profile_tools.c (t, u, p, w, k, r, c)
+        other     one console line, see m5_pocket_app/src/profile_tools.c
+                  in @pocketjs/targets (t, u, p, w, k, r, c)
   profile.py table LOG [--slow]
       Average and peak stage times per section, in milliseconds.
   profile.py symbols LOG ELF [--capture K] [--top N] [--stage NAME]...

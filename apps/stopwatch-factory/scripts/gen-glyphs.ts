@@ -118,7 +118,7 @@ function png(width: number, height: number, rgba: Uint8Array): Uint8Array {
 }
 
 const pow2 = (n: number) => 2 ** Math.max(0, Math.ceil(Math.log2(Math.max(1, n))));
-const meta: Record<string, { psm: number }> = JSON.parse(readFileSync(join(appDir, "images.json"), "utf8"));
+const meta: Record<string, { format?: string; linear?: boolean }> = JSON.parse(readFileSync(join(appDir, "images.json"), "utf8"));
 for (const key of Object.keys(meta)) if (key.startsWith("images/gl_")) delete meta[key];
 let imageBytes = 0;
 const counted = new Set<string>();
@@ -152,7 +152,7 @@ function glyphTiles(font: string, glyph: Glyph, color: number, colorKey: string)
     }
     const name = `gl_${font}_${colorKey}_${glyph.cp.toString(16)}${bands.length > 1 ? `_${index}` : ""}`;
     writeFileSync(join(imageDir, `${name}.png`), png(w, h, rgba));
-    meta[`images/${name}.png`] = { psm: 2 };
+    meta[`images/${name}.png`] = { format: "rgba4" };
     if (!counted.has(name)) imageBytes += w * h * 2;
     counted.add(name);
     return { file: `images/${name}.png`, width: w, height: h, dy };

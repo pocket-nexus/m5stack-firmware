@@ -1,3 +1,0 @@
-# The smoke program builds for two targets in two modes; the component
-# manager rewrites this lock for each, so it is not kept.
-dependencies.lock

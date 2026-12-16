@@ -28,8 +28,8 @@ const out = join(appDir, "images");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
-const PSM_5650 = 0;
-const PSM_4444 = 2;
+const FORMAT_RGB565 = "rgb565" as const;
+const FORMAT_RGBA4 = "rgba4" as const;
 
 interface Raster {
   width: number;
@@ -177,10 +177,10 @@ function place(art: Raster, width: number, height: number, dx: number, dy: numbe
   return { width, height, rgba };
 }
 
-const meta: Record<string, { psm?: number; linear?: boolean }> = {};
-function write(name: string, image: Raster, entry: { psm?: number; linear?: boolean }) {
+const meta: Record<string, { format?: "rgb565" | "rgba4"; linear?: boolean }> = {};
+function write(name: string, image: Raster, entry: { format?: "rgb565" | "rgba4"; linear?: boolean }) {
   writeFileSync(join(out, `${name}.png`), encodePng(image));
-  if (entry.psm !== undefined || entry.linear) meta[`images/${name}.png`] = entry;
+  if (entry.format !== undefined || entry.linear) meta[`images/${name}.png`] = entry;
 }
 
 for (const p of placements) {
@@ -189,7 +189,7 @@ for (const p of placements) {
   const height = pow2(art.height);
   const [dx, dy] = p.offset ?? [Math.floor((width - art.width) / 2), Math.floor((height - art.height) / 2)];
   write(p.name, place(art, width, height, dx, dy, p.opaque ?? false), {
-    ...(p.opaque ? { psm: PSM_5650 } : {}),
+    ...(p.opaque ? { format: FORMAT_RGB565 } : {}),
     ...(p.linear ? { linear: true } : {}),
   });
   console.log(`${p.name}: ${art.width}x${art.height} at (${dx}, ${dy}) on ${width}x${height}`);
@@ -197,7 +197,7 @@ for (const p of placements) {
 
 const guide = readLvglImage("go_home_guide");
 guideTiles.forEach(([x, y, w, h], index) => {
-  write(`go_home_guide_${index}`, place(guide, w, h, -x, -y, true), { psm: PSM_5650 });
+  write(`go_home_guide_${index}`, place(guide, w, h, -x, -y, true), { format: FORMAT_RGB565 });
 });
 
 for (let digit = 0; digit < 10; digit++) {
@@ -211,7 +211,7 @@ for (let digit = 0; digit < 10; digit++) {
         tile.rgba[i + 1] = (color >> 8) & 255;
         tile.rgba[i + 2] = color & 255;
       }
-      write(`bn_${p}${position}_${digit}`, tile, { psm: PSM_4444 });
+      write(`bn_${p}${position}_${digit}`, tile, { format: FORMAT_RGBA4 });
     });
   });
 }

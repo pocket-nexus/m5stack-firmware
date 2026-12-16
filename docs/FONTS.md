@@ -23,8 +23,11 @@ apps/stopwatch-factory/
 ```
 
 ```ts
+import { defineHostConfig } from "@pocketjs/framework/host-config";
+import { m5stackStopwatch } from "@pocketjs/targets/m5stack-stopwatch";
+
 export default defineHostConfig({
-  host: "../../programs/stopwatch/pocket.host.json",
+  host: m5stackStopwatch.compose({ mode: "js" }),
   app: {
     // ...
     fonts: {
@@ -222,15 +225,15 @@ Where the bytes go:
 
 AtomS3 runs AOT without PSRAM. With `load_fonts_in_place` its atlases cost
 flash, not internal RAM. A crate that uses the generated `load_fonts` instead
-budgets the atlases against internal RAM (about 270 KB free while the
-`tests/aot-smoke` AOT image runs under QEMU): slots 0, 1, 2 and 9 (12, 14,
+budgets the atlases against internal RAM (about 270 KB free while an
+unadorned AOT image runs under QEMU): slots 0, 1, 2 and 9 (12, 14,
 16 px regular and 16 px bold Inter) take 107,968 B, and one 54 px slot
 (330,256 B) does not fit.
 
 ## Validation
 
 `bun tests/fonts/check.ts` compiles `apps/sticks3-demos` (which declares
-`app.fonts`) and `tests/aot-smoke/app` (which does not) with `tools/pocket`
+`app.fonts`) and `tests/fonts/default-fixture` (which does not) with `tools/pocket`
 in both modes and compares every atlas with a bake from the declared and from
 the default faces; see `tests/fonts/README.md`. These are host-side checks,
 not device validation.

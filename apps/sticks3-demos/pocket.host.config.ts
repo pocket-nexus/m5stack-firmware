@@ -1,11 +1,16 @@
 import { defineHostConfig } from "@pocketjs/framework/host-config";
+import {
+  m5stackStickS3,
+  m5stackStickS3Peripherals,
+} from "@pocketjs/targets/m5stack-sticks3";
 
-// The host contract belongs to the StickS3 program. The config sits beside the
-// application because PocketJS resolves app.entry relative to the config file
-// without `..` segments and registers the config's directory as the
-// application directory for AOT model admission.
+const mode = process.env.POCKET_MODE === "aot" ? "aot" : "js";
+
 export default defineHostConfig({
-  host: "../../programs/sticks3/pocket.host.json",
+  host: m5stackStickS3.compose({
+    mode,
+    modules: [m5stackStickS3Peripherals],
+  }),
   app: {
     id: "com.m5stack.sticks3.demos",
     title: "StickS3 Demos",
@@ -15,7 +20,6 @@ export default defineHostConfig({
     framework: "solid",
     viewport: { fixed: { logical: [135, 240], presentation: "native" } },
     features: ["input.buttons", "text.glyphs.baked"],
-    // The faces the font atlases are baked from (docs/FONTS.md).
     fonts: {
       regular: "fonts/Montserrat-Medium.ttf",
       bold: "fonts/Montserrat-SemiBold.ttf",

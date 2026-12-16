@@ -1,62 +1,62 @@
 {
   "img/i2c_scan.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/imu_test.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/io_adc.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/io_adc_01.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/io_pwm.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/io_pwm_01.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/io_pwm_02.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/io_pwm_03.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/io_pwm_04.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/ir_send.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/ir_send_01.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/ir_send_02.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/not_found.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/top5_list.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/uart_mon.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/uart_mon_01.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/uart_mon_02.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/uart_mon_03.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/uart_mon_04.png": {
-    "psm": 0
+    "format": "rgb565"
   },
   "img/wifi_scan.png": {
-    "psm": 0
+    "format": "rgb565"
   }
 }

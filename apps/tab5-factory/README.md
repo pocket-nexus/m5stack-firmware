@@ -2,9 +2,10 @@
 
 The M5Stack Tab5 factory demo (`m5stack/M5Tab5-UserDemo`, commit
 `fe8aa051beb9385468f7e46b909e764169df3f7a`, `app/`) as a PocketJS Solid
-application for `programs/tab5`. The same sources build in JS mode (QuickJS
-bundle) and in AOT mode (MicroTS): the host config sets `framework: "solid"`,
-`aot: true`, `model: "compiled"`.
+application composing `@pocketjs/targets/m5stack-tab5` (`m5stackTab5Peripherals`)
+and the app-local `native/tab5_sound` plugin. The same sources build in JS mode
+(QuickJS bundle) and in AOT mode (MicroTS): the host config sets
+`framework: "solid"`, `aot: true`, `model: "compiled"`.
 
 The factory UI is a 1280x720 LVGL 9 screen. PocketJS limits a touch
 viewport to 1024 logical pixels per axis, so the application is laid out at
@@ -16,7 +17,7 @@ resolution (`assets/<name>@2x.png`).
 
 | File | Content |
 | --- | --- |
-| `pocket.host.config.ts` | Host config: the `app` section; host contract `../../programs/tab5/pocket.host.json` |
+| `pocket.host.config.ts` | Host config: composes `@pocketjs/targets/m5stack-tab5` + `native/tab5_sound` and declares the `app` section |
 | `main.tsx` | JS-mode entry: `mount()` and the device bridge (`connectDevice`) |
 | `app.tsx` | The views: startup animation, launcher, the 15 windows, toasts |
 | `app.ts` | Root model: animation, launcher polling, window and toast state, sounds, drags |
@@ -25,7 +26,7 @@ resolution (`assets/<name>@2x.png`).
 | `calendar.ts` | Month grid arithmetic for the RTC window |
 | `WindowFrame.tsx`, `Chart.tsx`, `Spinner.tsx` | ui::Window frame, the audio charts, lv_spinner |
 | `assets/` | Factory images converted to PNG (`tools/convert-assets.ts`) |
-| `images.json` | The opaque pictures are stored as RGB565 (PSP PSM 5650) |
+| `images.json` | The opaque pictures are stored as RGB565 (`"format": "rgb565"`) |
 | `tools/convert-assets.ts` | LVGL C image arrays to `<name>.png` / `<name>@2x.png` |
 | `tools/preview.ts` | Simulator screenshots of a scripted tour |
 
@@ -76,8 +77,9 @@ default slot, always baked), 18 px 173,280 B.
 9:41:00, fixed power readings (7.72 V, 0.24 A), the Tab5's internal I2C
 addresses, quiet microphone columns and a 6 s record test.
 
-Board values (published by `programs/tab5` under these names; in AOT mode
-`programs/tab5/aot/src/lib.rs` maps the same list): `hostAttached`, `rtcYear`,
+Board values (published by `m5stackTab5Peripherals` and `native/tab5_sound`;
+in AOT mode `@pocketjs/targets` generates the bridge crate mapping the same
+list): `hostAttached`, `rtcYear`,
 `rtcMonth` (1..12), `rtcDay`, `rtcHour`, `rtcMinute`, `rtcSecond`,
 `busVoltage`, `shuntCurrent`, `cpuTemperature`, `accelX/Y/Z`, `gyroX/Y/Z`,
 `usbCConnected`, `usbAConnected`, `headphoneConnected`, `panelIc`, `sdList`
@@ -138,8 +140,7 @@ Requests: `backlight <0..100>`, `volume <0..100>`,
   keeps the last 15 lines without a cursor.
 - **SD entries** use small coloured blocks instead of the FontAwesome folder
   and file symbols.
-- **Camera**: the canvas stays black; the program has no camera preview yet
-  (see `programs/tab5/README.md`).
+- **Camera**: the canvas stays black; camera preview is not implemented yet.
 - **Window concurrency**: each window kind exists once; reopening a window
   that is still closing restarts it from its closed key frame.
 - **Spring integration**: eight Euler steps per 30 Hz frame; the motion
@@ -159,7 +160,8 @@ bun apps/tab5-factory/tools/preview.ts apps/tab5-factory/.pocket-build/js \
   third_party/pocketjs/platforms/web/pocketjs.wasm .pocket-build/validation/preview
 ```
 
-`programs/tab5` builds the AOT output into firmware (`programs/tab5/README.md`).
+`POCKET_MODE=aot bun run pocket build --config apps/tab5-factory/pocket.host.config.ts`
+builds the AOT output into firmware.
 `--aot` needs the wasm core at `third_party/pocketjs/platforms/web/pocketjs.wasm`
 (`bun tools/wasm.ts` inside the submodule; ignored output). The preview tool
 runs the JS bundle in PocketJS's deterministic simulator and writes one PNG

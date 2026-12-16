@@ -6,15 +6,16 @@
 [![Release](https://img.shields.io/github/v/release/pocket-nexus/m5stack-firmware)](https://github.com/pocket-nexus/m5stack-firmware/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-这是五块 M5Stack 开发板的固件，界面是用
-[PocketJS](https://github.com/pocket-nexus/pocketjs) 编写的 TypeScript 应用。
-Tab5、StopWatch、CoreP4X 和 AtomS3 的程序复刻了各自的出厂演示；StickS3 的程序是七个演示，
-用到板上的传感器、按键和音频。每个应用都是一套 Solid TSX 视图加 TypeScript
-模型，可以用两种模式构建：
+五块 M5Stack 开发板的固件应用，基于
+[PocketJS](https://github.com/pocket-nexus/pocketjs) 与
+[`@pocketjs/targets`](https://github.com/pocket-nexus/pocket-targets) 构建。
+Tab5、StopWatch、CoreP4X 和 AtomS3 复刻了各自的出厂演示；StickS3 运行七个用到板上
+传感器、按键与音频的演示。每个应用是一套 Solid TSX 视图加 TypeScript 模型，支持两种
+构建模式：
 
-- **JS 模式**（默认）：应用编译为 bundle，在设备上的 QuickJS guest 中运行。
+- **JS 模式**（默认）：应用编译为 bundle（`.pkb`），在设备的 QuickJS guest 中运行。
 - **AOT 模式**：[MicroTS](https://github.com/pocket-nexus/pocketjs/tree/main/microts)
-  把同一份源码编译为 Rust，链接进固件，不包含 JavaScript 引擎。
+  把同一份源码编译为 Rust，链接进固件，不含 JavaScript 引擎。
 
 ![Tab5 出厂演示的启动器](docs/images/tab5-launcher.png)
 
@@ -35,19 +36,18 @@ Tab5、StopWatch、CoreP4X 和 AtomS3 的程序复刻了各自的出厂演示；
 
 ## 支持的开发板
 
-| 开发板 | SoC 与存储 | 屏幕 | 应用 | 模式 |
-| --- | --- | --- | --- | --- |
-| [Tab5](programs/tab5/README.md) | ESP32-P4（+ ESP32-C6 无线），32 MB PSRAM，16 MB flash | 5 英寸 720×1280 MIPI-DSI，触摸；界面横屏 | [出厂演示](apps/tab5-factory/README.md)：启动动画、启动器、15 个面板窗口 | JS、AOT |
-| [StopWatch](programs/stopwatch/README.md)（C152） | ESP32-S3，8 MB PSRAM，16 MB flash | 1.75 英寸 466×466 圆形 AMOLED，触摸 | [出厂演示](apps/stopwatch-factory/README.md)：启动器及其打开的九个应用 | JS、AOT |
-| [StickS3](programs/sticks3/README.md)（K150） | ESP32-S3，8 MB PSRAM，8 MB flash | 1.14 英寸 135×240 IPS | [板载功能演示](apps/sticks3-demos/README.md)：弹珠迷宫、骰子、反应计时、贪吃蛇、水平仪、声音计、节拍器 | JS、AOT |
-| [CoreP4X](programs/corep4x/README.md)（C157） | ESP32-P4（芯片版本 3），32 MB PSRAM，16 MB flash | 2.64 英寸 480×480 MIPI-DSI，触摸 | [出厂演示](apps/corep4x-factory/README.md)：启动、信息和功能三屏，14 个功能窗口 | JS、AOT |
-| [AtomS3、AtomS3R](programs/atoms3/README.md) | ESP32-S3，无 PSRAM，8 MB flash（AtomS3R：8 MB PSRAM，未使用） | 0.85 英寸 128×128 IPS | [出厂演示](apps/atoms3-factory/README.md)：Wi-Fi、I2C、UART、PWM、ADC、红外和 IMU 功能 | 仅 AOT |
+| 开发板 | Target 包导出 | SoC 与存储 | 屏幕 | 应用 | 模式 |
+| --- | --- | --- | --- | --- | --- |
+| Tab5 | `@pocketjs/targets/m5stack-tab5` | ESP32-P4（+ ESP32-C6 无线），32 MB PSRAM，16 MB flash | 5 英寸 720×1280 MIPI-DSI，触摸；界面横屏 | [出厂演示](apps/tab5-factory/README.md)：启动动画、启动器、15 个面板窗口 | JS、AOT |
+| StopWatch（C152） | `@pocketjs/targets/m5stack-stopwatch` | ESP32-S3，8 MB PSRAM，16 MB flash | 1.75 英寸 466×466 圆形 AMOLED，触摸 | [出厂演示](apps/stopwatch-factory/README.md)：启动器及其打开的九个应用 | JS、AOT |
+| StickS3（K150） | `@pocketjs/targets/m5stack-sticks3` | ESP32-S3，8 MB PSRAM，8 MB flash | 1.14 英寸 135×240 IPS | [板载功能演示](apps/sticks3-demos/README.md)：弹珠迷宫、骰子、反应计时、贪吃蛇、水平仪、声音计、节拍器 | JS、AOT |
+| CoreP4X（C157） | `@pocketjs/targets/m5stack-corep4x` | ESP32-P4（芯片版本 3），32 MB PSRAM，16 MB flash | 2.64 英寸 480×480 MIPI-DSI，触摸 | [出厂演示](apps/corep4x-factory/README.md)：启动、信息和功能三屏，14 个功能窗口 | JS、AOT |
+| AtomS3、AtomS3R | `@pocketjs/targets/m5stack-atoms3` | ESP32-S3，无 PSRAM，8 MB flash（AtomS3R：8 MB PSRAM，未使用） | 0.85 英寸 128×128 IPS | [出厂演示](apps/atoms3-factory/README.md)：Wi-Fi、I2C、UART、PWM、ADC、红外和 IMU 功能 | 仅 AOT |
 
-除 AtomS3 外，所有开发板默认使用 JS 模式。AtomS3 只有 512 KB SRAM、没有
-PSRAM，QuickJS guest 启动时会耗尽内部 RAM，因此它的程序只构建 AOT 模式
-（[测量数据](programs/atoms3/README.md#memory-budget)）。同一个镜像也能在 AtomS3R
-上运行：板级支持在启动时读取芯片封装，改用 AtomS3R 的引脚、背光和 IMU。使用
-ST7735S 屏幕的 AtomS3R 不在支持范围内。
+除 AtomS3 外，所有开发板默认使用 JS 模式。AtomS3 只有 512 KB SRAM、无 PSRAM，
+QuickJS guest 启动时会耗尽内部 RAM，因此 `m5stackAtomS3` 仅支持 AOT 模式。同一个镜像
+可在 AtomS3R 上运行：板级支持在启动时读取芯片封装，切换为 AtomS3R 的引脚、背光与
+IMU。使用 ST7735S 屏幕的 AtomS3R 不在支持范围内。
 
 出厂演示依据 M5Stack 的源码复刻：
 [M5Tab5-UserDemo](https://github.com/m5stack/M5Tab5-UserDemo)、
@@ -97,37 +97,34 @@ README 列出了它复刻的出厂界面，以及与出厂固件的全部已知�
 ## JS 模式与 AOT 模式
 
 两种模式使用同一份 `apps/<board>-*/` 源码，由同一个 PocketJS Rust 核心绘制，
-共用同一套板级代码。模式由 Kconfig 选择：`CONFIG_M5_POCKET_APP_MODE_JS`（默认）
-或 `CONFIG_M5_POCKET_APP_MODE_AOT`（由各程序的 `sdkconfig.aot` 设置）。
+共用 `@pocketjs/targets` 中的板级支持。通过 `POCKET_MODE=js`（默认）或
+`POCKET_MODE=aot` 传入 `pocket.host.config.ts` 的 `board.compose({ mode })` 切换模式。
 
 | | JS 模式 | AOT 模式（MicroTS） |
 | --- | --- | --- |
-| 固件包含什么 | bundle（`.pkb`：JavaScript 与资源包）和 QuickJS 引擎 | MicroTS 由视图和模型生成的 Rust 代码；没有 JavaScript 引擎，也没有 bundle |
+| 固件包含什么 | bundle（`.pkb`：JavaScript 与资源包）和 QuickJS 引擎 | MicroTS 由视图和模型生成的 Rust 代码；无 JavaScript 引擎，无 bundle |
 | 应用如何运行 | QuickJS 解释执行 bundle；PocketJS 核心负责布局和绘制 | 编译后的应用直接调用 PocketJS 核心 |
-| 板级数值与请求（`device.ts`） | `main.tsx` 接入 `globalThis.m5`，每帧调用 `device.ts` 的 host 函数 | 程序的 AOT crate 通过生成的访问器写入 `device.ts` 字段 |
-| 触摸 | 由框架的点击识别器处理 | host 把一次接触转换为对其下方可聚焦视图的按压；没有手势和滚动事件 |
-| 图片 | 位于 bundle 的资源包中 | 烘焙进 flash；按程序不同，在首次绘制时解码，或在启动时复制到堆中 |
-| 内存 | QuickJS 堆，有 PSRAM 的开发板从 PSRAM 分配（上限：StickS3 4 MiB、StopWatch 6 MiB、CoreP4X 16 MiB、Tab5 24 MiB） | 没有 QuickJS 堆；无需 PSRAM |
-| 构建 | `pocket compile` 生成 bundle；PocketJS 运行时归档从源码构建 | `pocket compile --aot` 生成 Rust；Cargo 构建程序的 `aot/` crate |
+| 板级数值与请求（`device.ts`） | `main.tsx` 通过 `@pocketjs/targets/bridge` 接入 `globalThis.m5` | 自动生成的 AOT 工作区通过生成访问器写入 `device.ts` 字段 |
+| 触摸 | 由框架的点击识别器处理 | host 把一次接触转换为对其下方可聚焦视图的按压；无手势和滚动事件 |
+| 图片 | 位于 bundle 的资源包中 | 烘焙进 flash；按应用配置在首次绘制时解码（`"in-place"`）或在启动时复制到堆中（`"preload"`） |
+| 内存 | QuickJS 堆，有 PSRAM 的开发板从 PSRAM 分配（上限：StickS3 4 MiB、StopWatch 6 MiB、CoreP4X 16 MiB、Tab5 24 MiB） | 无 QuickJS 堆；无需 PSRAM |
+| 构建 | `pocket build` 编译 bundle 并调用 ESP-IDF 与 `pocket_runtime` 构建 | `POCKET_MODE=aot pocket build` 生成 Rust 与 Cargo 工作区并调用 ESP-IDF 构建 |
 | 能否在 PocketJS 模拟器和浏览器 host 中运行 | 能，使用同一个 bundle | 不能；可预览同一份源码的 JS 构建 |
-
-**如何选择模式。** JS bundle 可以不经修改地在 PocketJS 模拟器和浏览器 host 中运行，
-适合迭代界面。AOT 模式的镜像更小，不需要 JavaScript 堆，也是 AtomS3 唯一能
-容纳的模式。
 
 **源码约束。** 为了让两种模式都能构建，应用源码限定在 MicroTS 的准入子集内：
 模型是 TypeScript 状态模块，包含带类型的顶层字段和同步函数；视图是符合
-[MicroTS Solid 子集](https://github.com/pocket-nexus/pocketjs/blob/4f0dabf57ec1b89e024c7524a910adc47928d6ef/site/content/docs/microts-solid.md)
+[MicroTS Solid 子集](https://github.com/pocket-nexus/pocketjs/blob/046a8999/site/content/docs/microts-solid.md)
 的 Solid TSX。拖动、滑动等手势由模型代码实现，读取 host 发布的 `pointerX`、
 `pointerY` 和 `pointerDown` 字段，因此在两种模式下行为一致。无需构建固件即可
 检查改动是否在子集之内：
 
 ```sh
+(cd third_party/pocketjs && bun tools/wasm.ts)   # 每个子模块版本执行一次
 bun run pocket compile --config apps/stopwatch-factory/pocket.host.config.ts --aot --out /tmp/stopwatch-aot
 ```
 
-[docs/APP-HOST.md](docs/APP-HOST.md) 说明了 host 如何运行每种模式，以及程序的
-AOT crate 如何构建。
+[docs/APP-HOST.md](docs/APP-HOST.md) 说明了 `@pocketjs/targets` 如何生成 ESP-IDF
+构建工程、自动链接原生模块以及运行两种模式。
 
 ## 烧录发布的固件
 
@@ -171,47 +168,45 @@ espup install --toolchain-version 1.97.0.0     # ESP32-S3 开发板需要
 ```sh
 git clone --recurse-submodules https://github.com/pocket-nexus/m5stack-firmware.git
 cd m5stack-firmware
-bun install                 # JavaScript 依赖和 git hooks
+bun install                 # 安装 @pocketjs/targets、solid-js 与 git hooks
 . $IDF_PATH/export.sh
 ```
 
 ### 构建与烧录
 
-| 开发板 | 目录 | IDF target | 模式 |
+| 开发板 | 配置文件 | IDF target | 模式 |
 | --- | --- | --- | --- |
-| Tab5 | `programs/tab5` | `esp32p4` | JS、AOT |
-| StopWatch | `programs/stopwatch` | `esp32s3` | JS、AOT |
-| StickS3 | `programs/sticks3` | `esp32s3` | JS、AOT |
-| CoreP4X | `programs/corep4x` | `esp32p4` | JS、AOT |
-| AtomS3 | `programs/atoms3` | `esp32s3` | AOT（其 `sdkconfig.defaults` 的默认值） |
+| Tab5 | `apps/tab5-factory/pocket.host.config.ts` | `esp32p4` | JS、AOT |
+| StopWatch | `apps/stopwatch-factory/pocket.host.config.ts` | `esp32s3` | JS、AOT |
+| StickS3 | `apps/sticks3-demos/pocket.host.config.ts` | `esp32s3` | JS、AOT |
+| CoreP4X | `apps/corep4x-factory/pocket.host.config.ts` | `esp32p4` | JS、AOT |
+| AtomS3 / AtomS3R | `apps/atoms3-factory/pocket.host.config.ts` | `esp32s3` | 仅 AOT |
 
-JS 模式，构建目录 `build/`：
-
-```sh
-cd programs/<board>
-idf.py set-target <target> build
-idf.py -p <port> flash monitor
-```
-
-AOT 模式，构建目录 `build-aot/`：
+构建合并后的 flash 镜像（产物位于 `.pocket-build/<run>/<output>.bin`）：
 
 ```sh
-cd programs/<board>
-idf.py -B build-aot -DSDKCONFIG=build-aot/sdkconfig \
-    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.aot" set-target <target> build
-idf.py -B build-aot -DSDKCONFIG=build-aot/sdkconfig -p <port> flash monitor
+# JS 模式（Tab5、StopWatch、StickS3、CoreP4X 默认）
+bun run pocket build --config apps/tab5-factory/pocket.host.config.ts --out .pocket-build/tab5-js
+
+# AOT 模式（每个子模块版本首次构建前需生成 wasm 布局 oracle）
+(cd third_party/pocketjs && bun tools/wasm.ts)
+POCKET_MODE=aot bun run pocket build --config apps/tab5-factory/pocket.host.config.ts --out .pocket-build/tab5-aot
+
+# AtomS3（仅 AOT）
+bun run pocket build --config apps/atoms3-factory/pocket.host.config.ts --out .pocket-build/atoms3-aot
 ```
 
-对 AtomS3 而言，`build/` 的命令构建的就是 AOT 模式：它的 `sdkconfig.defaults`
-选择了 AOT，且没有 `sdkconfig.aot`。注意事项：
+构建并直接烧录到连接的开发板：
 
-- 第一次 AOT 构建会在 `third_party/pocketjs` 中运行 `bun tools/wasm.ts`，构建
-  MicroTS 布局 oracle（`pocketjs.wasm`，属于被忽略的构建产物）。
-- 同一程序的 JS 与 AOT 构建共用 `managed_components/`，但使用不同的锁文件
-  （`dependencies.lock`、`dependencies.aot.lock`）：请依次构建，不要同时进行。
-- 在 `menuconfig` 中切换模式后，运行 `idf.py reconfigure`。
+```sh
+POCKET_MODE=aot bun run pocket build \
+  --config apps/tab5-factory/pocket.host.config.ts \
+  --out .pocket-build/tab5-aot \
+  --deploy -- --port /dev/cu.usbmodem311201
+```
 
-各程序的 README 给出了开发板引脚、分区表和实测大小。
+在 `--` 之后附加 `--merged` 可把合并镜像写入偏移 `0x0`（会清空 NVS），附加
+`--dry-run` 可只打印 `esptool` 命令而不实际烧录。
 
 ## 无开发板预览
 
@@ -229,43 +224,43 @@ bun tools/screenshots.ts                         # 全部开发板，或指定�
 ## 工作原理
 
 ```text
-apps/<board>-*/            TSX 视图、TS 模型、device.ts、字体、图片
-      │
-      ├─ JS 模式：  tools/pocket compile ──────► bundle (.pkb) ─► QuickJS guest ─┐
-      └─ AOT 模式： tools/pocket compile --aot ► Rust ─► programs/<board>/aot ───┤
-                                                                                 ▼
-platforms/esp-idf/m5_pocket_app    应用 host：显示、渲染器、输入、帧循环、设备桥
-      │
-programs/<board>/main              开发板初始化、发布传感器数据、处理请求
-      │
-platforms/esp-idf/m5_bsp_<board>   取自 M5Stack 源码的板级支持
+apps/<app>/                    TSX 视图、TS 模型、device.ts、字体、图片
+  ├─ pocket.host.config.ts     组合 @pocketjs/targets/<board>.compose(...)
+  └─ native/<plugin>/          可选的应用专属 ESP-IDF 组件（Tab5、StopWatch、CoreP4X）
+        │
+        ▼  bun run pocket build
+@pocketjs/targets              生成 ESP-IDF 工程、autolink 钩子、AOT 工作区
+  ├─ kits/esp-idf/             m5_pocket_app（JS/AOT host）、m5_pocket_aot、esptool 烧录器
+  └─ targets/m5stack-<board>/  板级支持（m5_bsp_<board>）、host 入口、外设模块、sdkconfig、分区表
+        │
+        ▼
+third_party/pocketjs/          编译器、MicroTS、Rust UI 核心、ESP-IDF 显示/输入/PPA 驱动
 ```
 
-- **板级支持**（`m5_bsp_<board>`）负责初始化电源、总线、屏幕、触摸、按键、
-  传感器和音频，并返回 ESP-IDF 句柄。它不依赖 PocketJS。
-- **应用 host**（`m5_pocket_app`）把屏幕和输入封装成 PocketJS 的显示与输入驱动，
-  在独立任务中以所选模式运行应用，并在每帧前后调用程序的钩子函数。
-- **设备桥**按名称传递数值：程序调用
-  `m5_pocket_bridge_set_number("batteryLevel", 76)`，应用读取 `device.ts` 中的
-  `batteryLevel` 字段。应用以字符串形式发送请求，例如
-  `request("brightness 80")`，由程序的 `on_request` 钩子处理。
+- **板级 target（`@pocketjs/targets`）** 打包各开发板的 BSP、显示与输入初始化、
+  `sdkconfig.defaults`、分区表、可复用外设模块以及共享的 `m5_pocket_app` /
+  `m5_pocket_aot` host。
+- **应用（`apps/`）** 只保留 TSX/TS 界面、字体、图片以及产品专属原生服务插件
+  （`apps/<app>/native/`）。StickS3 与 AtomS3 不含任何本地 C 或 Rust 代码。
+- **设备桥**按名称传递数值：原生模块调用 `m5_pocket_bridge_set_*` 发布数值，应用
+  读取 `device.ts` 同名字段；应用发送的 `device.request("...")` 字符串自动分发给
+  已组合原生模块的 `onRequest` 钩子。
 
 ## 仓库结构
 
 ```text
-apps/                     五个应用（TSX/TS 源码、字体、图片）
-programs/<board>/         ESP-IDF 工程：main、sdkconfig.defaults、分区表、AOT crate
-platforms/esp-idf/        板级支持组件和共享的应用 host
-platforms/rust/           AOT 模式共享的 Rust crate
+apps/                     五个应用（TSX/TS 源码、字体、图片、可选 native/ 插件）
 third_party/pocketjs/     PocketJS（git 子模块）
-tests/                    aot-smoke 程序（两种模式、两种 target）、字体检查
+tests/fonts/              每应用字体检查（check.ts、default-fixture/）与图集预算脚本
 tools/                    Pocket CLI 启动脚本、格式化、截图、帧剖析工具
-docs/                     参考文档
+docs/                     参考文档与模拟器截图
 ```
 
 `third_party/pocketjs` 固定在
 [pocket-nexus/pocketjs](https://github.com/pocket-nexus/pocketjs) 的提交
-`4f0dabf5`，位于 `v0.17.0` 发布之后。
+`046a8999`。板级 BSP 与 host 运行时通过 `package.json` 从
+[pocket-nexus/pocket-targets](https://github.com/pocket-nexus/pocket-targets)
+引入。
 
 ## 已知限制
 
@@ -284,13 +279,12 @@ docs/                     参考文档
 | 文档 | 内容 |
 | --- | --- |
 | [docs/STRUCTURE.md](docs/STRUCTURE.md) | 仓库结构与职责划分 |
-| [docs/APP-HOST.md](docs/APP-HOST.md) | 应用 host：JS 与 AOT 模式、C API、设备桥、AOT crate |
+| [docs/APP-HOST.md](docs/APP-HOST.md) | `@pocketjs/targets` 组合机制、JS 与 AOT 模式、设备桥、帧剖析器 |
 | [docs/FONTS.md](docs/FONTS.md) | 各应用的字体、字号与字体图集预算 |
-| `programs/<board>/README.md` | 开发板参数、组成、构建命令、大小 |
 | `apps/<app>/README.md` | 界面、操作、设备桥字段、与出厂固件的差异 |
-| `platforms/esp-idf/m5_bsp_<board>/README.md` | 板级支持及其所取自的 M5Stack 源码 |
+| [`pocket-nexus/pocket-targets`](https://github.com/pocket-nexus/pocket-targets) | 板级 BSP、引脚定义、host 运行时与跨构建系统模块组合 |
 
-各程序、应用和组件的 README 以及 `docs/` 下的文档为英文。
+各应用的 README 以及 `docs/` 下的文档为英文。
 
 ## 参与贡献
 
@@ -302,9 +296,10 @@ docs/                     参考文档
 - C 和 C++ 使用 `package.json` 中固定版本的 clang-format 格式化；推送前请运行
   `bun run format:check`。
 - 应用源码保持在 MicroTS 子集之内，以保证两种模式都能构建。
-- 对 PocketJS 的修改先合入上游
-  [pocket-nexus/pocketjs](https://github.com/pocket-nexus/pocketjs)，再在本仓库
-  更新子模块。
+- 对 PocketJS 的修改合入上游
+  [pocket-nexus/pocketjs](https://github.com/pocket-nexus/pocketjs)；对板级 BSP
+  或共享 host 的修改合入
+  [pocket-nexus/pocket-targets](https://github.com/pocket-nexus/pocket-targets)。
 - Pull Request 需说明验证方式：执行的命令、结果，以及真机运行时的开发板版本。
 
 ## 许可证

@@ -1,9 +1,9 @@
 # sticks3-demos
 
 Seven demos of the M5Stack StickS3 hardware (IMU, keys, microphone, speaker,
-display) behind a home carousel. Built by `programs/sticks3` in JS mode (the
-default) and in AOT mode. This application is not a recreation of a factory
-firmware.
+display) behind a home carousel. Composes `@pocketjs/targets/m5stack-sticks3`
+(with `m5stackStickS3Peripherals`, zero local C code) in JS mode (default) and
+in AOT mode. This application is not a recreation of a factory firmware.
 
 ## Navigation
 
@@ -163,8 +163,8 @@ rate.
 
 | File | Role |
 | --- | --- |
-| `pocket.host.config.ts` | Host config: `app` section (Solid, `aot: true`, `model: "compiled"`, 30 Hz) and the program's host contract `../../programs/sticks3/pocket.host.json` |
-| `main.tsx` | JS-mode `mount()` entry; `connectDevice` from `m5_pocket_app/js/m5-bridge.ts` |
+| `pocket.host.config.ts` | Host config: `app` section (Solid, `aot: true`, `model: "compiled"`, 30 Hz) composing `@pocketjs/targets/m5stack-sticks3` + `m5stackStickS3Peripherals` |
+| `main.tsx` | JS-mode `mount()` entry; `connectDevice` from `@pocketjs/targets/bridge` |
 | `app.tsx`, `app.ts` | Root view and model: pages, frame loop, signals the views render; re-exports the device host entry points |
 | `device.ts` | Device bridge state module ([APP-HOST](../../docs/APP-HOST.md)), below |
 | `input.ts` | Key edges, clicks, holds, auto-repeat, home request |
@@ -214,10 +214,10 @@ makes. The board publishes before every frame.
 
 At startup the app requests `brightness 200` and `volume 110`.
 
-In AOT mode `programs/sticks3/aot/src/lib.rs` writes the same fields through
-the generated `device_<name>_mut` accessors (`device_fields!`, the same names
-as the `hostNumber`/`hostArray` switches) and counts `powerKey` in
-`powerClicks`; it drains `requests` after each frame. Both modes run the same
+In AOT mode `@pocketjs/targets` generates the AOT crate that writes the same
+fields through the generated `device_<name>_mut` accessors (`device_fields!`,
+the same names as the `hostNumber`/`hostArray` switches) and counts `powerKey`
+in `powerClicks`; it drains `requests` after each frame. Both modes run the same
 model at 30 Hz; the keys arrive as bridge values in both, and the views bind
 no `ActionHandler`.
 
@@ -269,9 +269,8 @@ from flash.
 
 ## Validation
 
-- `tools/pocket compile --config apps/sticks3-demos/pocket.host.config.ts --aot --out <dir>`:
-  AOT admission and source generation pass. `programs/sticks3` builds in JS
-  and in AOT mode.
+- `tools/pocket build --config apps/sticks3-demos/pocket.host.config.ts`:
+  builds in JS (`POCKET_MODE=js`) and AOT (`POCKET_MODE=aot`) modes.
 - JS bundle 1,405,720 bytes (pak 943,344, script 460,835).
 - Headless runs of the JS bundle in the PocketJS wasm core at 135 × 240 with
   a stand-in `globalThis.m5` (keys with press timestamps, IMU, microphone
