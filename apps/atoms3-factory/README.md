@@ -3,21 +3,21 @@
 PocketJS recreation of the M5Stack AtomS3 factory demo,
 [m5stack/M5AtomS3-UserDemo](https://github.com/m5stack/M5AtomS3-UserDemo)
 at `8eaf37b3ccf9a8d7c4bf4c2dea0e7925ede6328d` (`src/main.cpp`,
-`src/img_res.c`). It runs in `programs/atoms3` on the AtomS3 and the
-AtomS3R, in AOT mode only (the QuickJS guest with this bundle does not fit
-in the AtomS3's internal RAM).
+`src/img_res.c`). It builds with `@pocketjs/targets/m5stack-atoms3` for the
+AtomS3 and the AtomS3R, in AOT mode only (the QuickJS guest with this bundle
+does not fit in the AtomS3's internal RAM).
 
 ## Files
 
 | File | Content |
 | --- | --- |
-| `pocket.host.config.ts` | Host config: `app` section (`framework: "solid"`, `aot: true`, `model: "compiled"`, 128×128, 30 Hz); host contract `../../programs/atoms3/pocket.host.json` |
+| `pocket.host.config.ts` | Host config: `app` section (`framework: "solid"`, `aot: true`, `model: "compiled"`, 128×128, 30 Hz) composing `@pocketjs/targets/m5stack-atoms3` |
 | `main.tsx` | JS-mode entry: `mount()` and the device bridge (`connectDevice`) |
 | `app.tsx`, `Boot.tsx`, `Menu.tsx`, `RandomText.tsx` | Views |
 | `app.ts` | Root model: the factory's `loop()`, one function object per screen, the IMU filter |
 | `device.ts` | Device state module: board values, requests, and the simulated board used without hardware |
 | `img/*.png` | The factory artwork, extracted byte-for-byte from `src/img_res.c` (128×128 RGB PNG; MIT, Copyright (c) 2023 M5Stack); `not_found.png` and `top5_list.png` are the factory's efont 24 and efont 14 text rendered from the efont bitmaps |
-| `images.json` | Bakes every artwork as RGB565 (`psm: 0`), 32 KiB per image |
+| `images.json` | Bakes every artwork as RGB565 (`"format": "rgb565"`), 32 KiB per image |
 | `fonts.json` | Bakes printable ASCII (U+0020–U+007E) so SSIDs and bytes render |
 | `pocket.host.config.ts` (`app.fonts`), `fonts/` | The factory's efont faces as pixel-outline TrueType: regular = efont 16, bold = efont 16 bold, mono = efont 12 ([Fonts](#fonts)) |
 
@@ -145,8 +145,6 @@ slow IMU wobble.
 
 ## Validation
 
-`pocket compile --aot` (admission) and the JS bundle compile pass;
-`programs/atoms3` builds in AOT mode, and under QEMU the application ran 402
-frames through boot, menu, Wi-Fi and IMU with simulated board values and 0
-frame errors (`programs/atoms3/README.md`). No desktop/web screenshots were
-taken and no device run happened.
+`pocket compile --aot` (admission) and `pocket build` pass in AOT mode. Under
+QEMU the application ran 402 frames through boot, menu, Wi-Fi and IMU with
+simulated board values and 0 frame errors. No device run happened.

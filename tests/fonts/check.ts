@@ -11,8 +11,8 @@
 //    from the declared faces, and an atlas of a declared family must differ
 //    from the bake from the PocketJS defaults.
 // 3. Checks that both depfiles list the declared faces.
-// 4. Compiles tests/aot-smoke/app (no `app.fonts`) both ways and checks that
-//    its atlases equal the bake from the defaults.
+// 4. Compiles tests/fonts/default-fixture (no `app.fonts`) both ways and checks
+//    that its atlases equal the bake from the defaults.
 //
 // Outputs go to .pocket-build/fonts-test/ (ignored). Needs
 // third_party/pocketjs/platforms/web/pocketjs.wasm for the AOT compiles
@@ -31,7 +31,7 @@ const out = join(root, ".pocket-build/fonts-test");
 const cli = join(root, "tools/pocket");
 const wasm = join(root, "third_party/pocketjs/platforms/web/pocketjs.wasm");
 const fontsApp = join(root, "apps/sticks3-demos");
-const smokeApp = join(root, "tests/aot-smoke/app");
+const defaultApp = join(root, "tests/fonts/default-fixture");
 /** The `app.fonts` of apps/sticks3-demos/pocket.host.config.ts. */
 const declared = {
   regular: join(fontsApp, "fonts/Montserrat-Medium.ttf"),
@@ -140,10 +140,10 @@ for (const mode of ["js", "aot"] as const) {
 
 // --- an app without app.fonts ----------------------------------------------------
 for (const mode of ["js", "aot"] as const) {
-  const compiled = compile(smokeApp, "aot-smoke", mode);
+  const compiled = compile(defaultApp, "default-fixture", mode);
   let same = compiled.atlases.size > 0;
   for (const [, atlas] of compiled.atlases) same &&= equal(atlas, await rebake(atlas, {}));
-  check(same, `${mode}: aot-smoke (no app.fonts) atlases equal the bake from the default faces (slots ${slotsOf(compiled)})`);
+  check(same, `${mode}: default-fixture (no app.fonts) atlases equal the bake from the default faces (slots ${slotsOf(compiled)})`);
 }
 
 console.log(failures ? `${failures} check(s) failed` : "all checks passed");

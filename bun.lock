@@ -6,6 +6,7 @@
       "name": "m5stack-firmware",
       "dependencies": {
         "@pocketjs/framework": "workspace:*",
+        "@pocketjs/targets": "github:pocket-nexus/pocket-targets#e2060010e4a4a82a12d54ebff0b3feb9e8d310b8",
         "solid-js": "1.9.14",
       },
       "devDependencies": {
@@ -275,6 +276,8 @@
     "@parcel/watcher-win32-x64": ["@parcel/watcher-win32-x64@2.6.0", "", { "os": "win32", "cpu": "x64" }, "sha512-cA+/pXV2YkfxlIcXOQ5fSWqAzzPyD78/x5qbK/I0vUkrlYHA8TIz+MXjAbGouguKVSI4bOmkTSJ1/poVSsgt+A=="],
 
     "@pocketjs/framework": ["@pocketjs/framework@workspace:third_party/pocketjs"],
+
+    "@pocketjs/targets": ["@pocketjs/targets@github:pocket-nexus/pocket-targets#e206001", { "peerDependencies": { "@pocketjs/framework": ">=0.17.0" }, "bin": { "pocket-targets-sync": "./tools/sync.ts" } }, "pocket-nexus-pocket-targets-e206001", "sha512-pM+VisxqRsQy3Dfe6POJ7lz593Bqezq4Uimsgtljfy9obQraJO/TATYajX4ouik5Ef2QTi8ipA7S5vC8zbrCNA=="],
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.1.1", "", {}, "sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA=="],
 

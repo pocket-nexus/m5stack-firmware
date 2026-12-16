@@ -1,10 +1,40 @@
 import { defineHostConfig } from "@pocketjs/framework/host-config";
+import {
+  m5stackAtomS3,
+  m5stackAtomS3Peripherals,
+} from "@pocketjs/targets/m5stack-atoms3";
 
-// The AtomS3 factory demo (M5AtomS3-UserDemo). The host contract is the
-// program's; this config sits beside the sources so the entry and the AOT
-// model check stay inside the application directory (docs/APP-HOST.md).
 export default defineHostConfig({
-  host: "../../programs/atoms3/pocket.host.json",
+  host: m5stackAtomS3.compose({
+    modules: [m5stackAtomS3Peripherals],
+    aot: {
+      customValueRust: `        let ssid = match value.name {
+            "wifi1" => Some(0),
+            "wifi2" => Some(1),
+            "wifi3" => Some(2),
+            "wifi4" => Some(3),
+            "wifi5" => Some(4),
+            _ => None,
+        };
+        if let Some(index) = ssid {
+            let ssids = model.device_wifiSsids_mut();
+            if let Some(slot) = ssids.get_mut(index) {
+                *slot = String::from(value.text());
+            }
+            return true;
+        }
+        match value.name {
+            "imu" => *model.device_imuSamples_mut() += 1,
+            "adc" => *model.device_adcSamples_mut() += 1,
+            _ => {}
+        }`,
+      customEventRust: `        if event.name == "wifiDone" {
+            *model.device_wifiCount_mut() = event.number() as i32;
+            *model.device_wifiDone_mut() += 1;
+            return true;
+        }`,
+    },
+  }),
   app: {
     id: "com.m5stack.atoms3.factory",
     title: "AtomS3 Factory Demo",
@@ -14,7 +44,6 @@ export default defineHostConfig({
     framework: "solid",
     viewport: { logical: [128, 128], presentation: "native" },
     features: ["input.buttons", "text.glyphs.baked"],
-    // The faces the font atlases are baked from (docs/FONTS.md).
     fonts: {
       regular: "fonts/EfontBiwidth16-Regular.ttf",
       bold: "fonts/EfontBiwidth16-Bold.ttf",

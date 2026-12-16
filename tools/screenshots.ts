@@ -12,7 +12,7 @@
 //
 // Without a board the applications simulate their device values (clock,
 // battery, scan results). A stand-in for the C host's `globalThis.m5`
-// (platforms/esp-idf/m5_pocket_app/js/m5-bridge.ts) delivers the key levels
+// (@pocketjs/targets/bridge) delivers the key levels
 // and sensor values a tour sets, by the device.ts field names; it never
 // publishes `uptimeMs`, so each app keeps its own clock.
 import { mkdirSync, writeFileSync } from "node:fs";

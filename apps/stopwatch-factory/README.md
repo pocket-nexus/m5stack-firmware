@@ -7,9 +7,10 @@ TSX/TS sources build in JS mode (QuickJS bundle) and in AOT mode (MicroTS);
 `pocket.host.config.ts` sets `aot: true` and `model: "compiled"`.
 
 The host config lives here because the Pocket CLI resolves the entry
-relative to the config and rejects `..`; it names the program's host
-contract, `../../programs/stopwatch/pocket.host.json` (466 × 466, 60 Hz,
-`input.buttons`, `input.touch`, `text.glyphs.baked`).
+relative to the config and rejects `..`; it composes
+`@pocketjs/targets/m5stack-stopwatch` (466 × 466, 60 Hz, `input.buttons`,
+`input.touch`, `text.glyphs.baked`) with the app-local
+`native/stopwatch_factory` plugin.
 
 ## Files
 
@@ -36,9 +37,10 @@ frame. Gestures (carousel drag, swipes, list scrolling, long presses) are
 model code driven by `device.pointerDown/X/Y`, so they behave the same in
 both modes.
 
-`main.tsx` connects the JS-mode bridge (`connectDevice`, docs/APP-HOST.md);
-`app.ts` re-exports the host entry points of `device.ts`. The board
-(`programs/stopwatch/main/services.c`) publishes the clock, keys, battery,
+`main.tsx` connects the JS-mode bridge (`connectDevice` from
+`@pocketjs/targets/bridge`, docs/APP-HOST.md); `app.ts` re-exports the host
+entry points of `device.ts`. The app-local plugin
+(`native/stopwatch_factory/src/services.c`) publishes the clock, keys, battery,
 IMU, microphone spectrum, settings and alarms, and handles the requests
 `tone`, `vibrate`, `brightness`, `volume`, `button_sfx`, `button_vibrate`,
 `wifi`, `rtc`, `guide_count`, `boot_sfx`, `mic`, `alarm_clear`/`alarm`/

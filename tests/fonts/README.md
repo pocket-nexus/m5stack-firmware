@@ -6,12 +6,13 @@ device are involved.
 | Path | Content |
 | --- | --- |
 | `check.ts` | The check |
+| `default-fixture/` | Minimal Solid/MicroTS app without `app.fonts` |
 | `atlas-cost.ts` | Atlas bytes per slot for given faces at density 1 and 2 |
 
 The check compiles two applications of this repository:
 `apps/sticks3-demos`, whose host config declares `app.fonts` (Montserrat
 Medium as `regular`, Montserrat SemiBold as `bold`, no `mono`), and
-`tests/aot-smoke/app`, which declares none.
+`tests/fonts/default-fixture`, which declares none.
 
 ## Run
 
@@ -33,7 +34,7 @@ bun tests/fonts/atlas-cost.ts --regular=F.ttf --bold=F.ttf --mono=F.ttf
    the declared faces, and an atlas of a declared family (regular or bold)
    must differ from the bake from the default face;
 3. checks that both depfiles list the two declared faces;
-4. compiles `tests/aot-smoke/app` both ways and requires atlases equal to
+4. compiles `tests/fonts/default-fixture` both ways and requires atlases equal to
    the bake from the default faces.
 
 PocketJS validates `app.fonts` itself (unknown fields, missing files, other
@@ -41,7 +42,7 @@ extensions, `..` segments); its own tests cover those errors.
 
 ## Results
 
-Bun 1.4.2, PocketJS `4f0dabf5`, macOS arm64: `all checks passed` (52 checks,
-about 13 s).
+Bun 1.4.2, PocketJS `046a8999`, macOS arm64: `all checks passed` (52 checks,
+about 11 s).
 
 These are host-side checks, not device validation.

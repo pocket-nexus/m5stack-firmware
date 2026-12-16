@@ -2,8 +2,9 @@
 
 The M5Stack CoreP4X factory demo (`m5stack/M5CoreP4X-UserDemo`, commit
 `cd1e1bd0bfd4b6e51a4898999b33a9392ea11f65`,
-`components/m5_corep4_component/`) as a PocketJS Solid application for
-`programs/corep4x`. The same sources build in JS mode (QuickJS bundle) and in
+`components/m5_corep4_component/`) as a PocketJS Solid application composing
+`@pocketjs/targets/m5stack-corep4x` and the app-local `native/corep4x_factory`
+plugin. The same sources build in JS mode (QuickJS bundle) and in
 AOT mode (MicroTS): the host config sets `framework: "solid"`, `aot: true`,
 `model: "compiled"`.
 
@@ -15,7 +16,7 @@ used as it is.
 
 | File | Content |
 | --- | --- |
-| `pocket.host.config.ts` | Host config: the `app` section; host contract `../../programs/corep4x/pocket.host.json` |
+| `pocket.host.config.ts` | Host config: composes `@pocketjs/targets/m5stack-corep4x` + `native/corep4x_factory` and declares the `app` section |
 | `main.tsx` | JS-mode entry: `mount()` and the device bridge (`connectDevice`) |
 | `app.tsx` | The views: the three screens, the 14 hotspots, the window frame with every window's content, dialogs, the touch indicator |
 | `app.ts` | Root model: screens, window motion, dialogs, each window's published state |
@@ -24,7 +25,7 @@ used as it is.
 | `power.ts`, `sleep.ts`, `off.ts`, `touch.ts`, `sd.ts`, `i2c.ts`, `imu.ts`, `rec.ts`, `music.ts`, `net.ts`, `timer.ts`, `ir.ts` | One model per window (`net.ts`: PING, WiFi, USB) |
 | `*View.tsx`, `WindowFrame.tsx`, `Dashes.tsx`, `Dialog.tsx`, `Button.tsx`, `GpioPopup.tsx`, `RecSetDialog.tsx`, `TouchCanvas.tsx`, `TimeTile.tsx` | Views |
 | `wrap.ts` | Montserrat Medium advance widths: line wrapping and `LV_LABEL_LONG_DOT` truncation as LVGL measures them |
-| `assets/`, `images.json` | Pictures (below); the screens and canvases are stored as RGB565 (PSP PSM 5650) |
+| `assets/`, `images.json` | Pictures (below); the screens and canvases are stored as RGB565 (`"format": "rgb565"`) |
 | `tools/convert-assets.ts` | LVGL C image arrays to PNG; the canvas pictures, two symbols and the dash strips |
 | `tools/preview.ts` | Simulator screenshots of a scripted tour |
 
@@ -34,14 +35,13 @@ used as it is.
 | --- | --- |
 | `startup.png`, `info.png`, `function.png` | `corep4_lvgl_ui_out/images/ui_img_corep4x_ui_{startup,info,function}_png.c` of M5CoreP4X-UserDemo (MIT, Copyright (c) 2026 M5Stack Technology CO LTD), decoded by `tools/convert-assets.ts`; info and function are RGB565A8, blended over the theme's 0xF5F5F5 |
 | `touch-canvas.png`, `imu-canvas.png` | Drawn by `tools/convert-assets.ts`: the empty 5x5 grid and the IMU view's background, shown until the board uploads its first texture |
-| `rec-canvas.png` | The idle Waveform card as `programs/corep4x/main/audio_draw.c` draws it |
+| `rec-canvas.png` | The idle Waveform card as `native/corep4x_factory/src/audio_draw.c` draws it |
 | `dash-h.png`, `dash-v.png` | Drawn by `tools/convert-assets.ts`: 512x2 and 2x512 strips of 7 px 0xCBD5E1 dashes and 5 px gaps, from which `frame.ts` cuts every dashed edge of the window frame |
 | `refresh.png`, `check.png` | `LV_SYMBOL_REFRESH` and `LV_SYMBOL_OK` of LVGL 9's `lv_font_montserrat_14` (MIT; Font Awesome 5 Free, SIL OFL 1.1) |
 
 PocketJS textures are power-of-two sized and at most 512 px on a side: each
 picture is padded to 512x512 and the views clip it. The three canvases are
-replaced at run time by program textures under the same names
-(`programs/corep4x/README.md`).
+replaced at run time by program textures uploaded by `native/corep4x_factory`.
 
 ## Fonts
 
@@ -67,10 +67,10 @@ bakes them in JS and AOT mode (`docs/FONTS.md`).
 
 ## Device bridge
 
-`device.ts` holds every board value and every request; `programs/corep4x`
-publishes the values under these names and serves the requests
-(`programs/corep4x/README.md` has the table per service). In AOT mode
-`programs/corep4x/aot/src/lib.rs` maps the same list. Without a board
+`device.ts` holds every board value and every request; `native/corep4x_factory`
+publishes the values under these names and serves the requests. In AOT mode
+`@pocketjs/targets` generates the AOT bridge crate from the `bridge` and
+`aot.customValueRust` declarations in `pocket.host.config.ts`. Without a board
 (simulator, browser) `hostAttached` stays false and the windows show the
 defaults in `device.ts`; there is no simulation.
 
