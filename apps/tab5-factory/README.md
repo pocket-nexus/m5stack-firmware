@@ -123,9 +123,10 @@ Requests: `backlight <0..100>`, `volume <0..100>`,
 
 ## Differences from the factory firmware
 
-- **Font sizes**: PocketJS bakes a fixed slot table, so factory sizes
-  without an `N/2` slot use the nearest one (see Fonts below): small labels
-  at 16, 18 and 22 px are 1 to 2 logical px larger.
+- **Font sizes**: the AOT compile of PocketJS bakes only its built-in slot
+  table (`docs/FONTS.md`), so factory sizes without an `N/2` slot use the
+  nearest one (see Fonts below): small labels at 16, 18 and 22 px are 1 to 2
+  logical px larger.
 - **Charts** are drawn as 60 peak columns (the board computes them from the
   48 kHz capture) instead of LVGL's 512-point line series.
 - **Spinners** are a grey track and a 60 degree arc turning once a second;
