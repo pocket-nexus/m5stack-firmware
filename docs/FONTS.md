@@ -3,8 +3,9 @@
 **An application chooses its regular, bold and monospace faces with
 `app.fonts` in its `pocket.host.config.ts`. `tools/pocket compile` bakes the
 font atlases from those faces in JS mode and in AOT mode. Text sizes stay
-those of the slot table of the pinned PocketJS (10, 12, 14, 16, 18, 20, 24,
-36 and 54 logical px); other sizes are drawn as images.**
+those of the built-in slot table of the pinned PocketJS (10, 12, 14, 16, 18,
+20, 24, 36 and 54 logical px); other sizes are drawn as images, because the
+AOT compile does not bind application slots ([limits](#limits)).**
 
 Without `app.fonts` PocketJS bakes Inter Regular, Inter Bold and JetBrains
 Mono Regular (`third_party/pocketjs/assets/fonts/`).
@@ -110,15 +111,24 @@ rebuilds.
 
 After bumping `third_party/pocketjs`, check that the slot table
 (`framework/compiler/tailwind.ts`, `MAX_FONT_SLOTS` in
-`contracts/spec/spec.ts`) is unchanged; otherwise update the tables below.
-Then run `bun tests/fonts/check.ts` and `bun tests/fonts/atlas-cost.ts`.
+`contracts/spec/spec.ts`) is unchanged, and whether `tools/aot-compile.ts`
+now calls `registerFontSlots` as `tools/build.ts` does (then AOT binds
+`app.fonts.slots`); otherwise update the tables and limits below. Then run
+`bun tests/fonts/check.ts` and `bun tests/fonts/atlas-cost.ts`.
 
 ## Sizes
 
-A font slot is a (px, weight, family) triple pinned in
-`framework/compiler/tailwind.ts`. A build bakes one atlas per slot its class
-strings use, plus slot 2 (16 px regular, the default style), which is always
-baked.
+A font slot is a (px, weight, family) triple. `MAX_FONT_SLOTS` is 64:
+
+| Slots | Bound by |
+| --- | --- |
+| 0–20 | the built-in ramp below, pinned in `framework/compiler/tailwind.ts` |
+| 21, 22 | PocketUI's run-time faces |
+| 23 | nothing |
+| 24–63 | the application, in `app.fonts.slots`; JS mode only ([limits](#limits)) |
+
+A build bakes one atlas per slot its class strings use, plus slot 2 (16 px
+regular, the default style), which is always baked.
 
 | Utility | px | Regular slot | `font-bold` slot | `font-mono` slot |
 | --- | --- | --- | --- | --- |
@@ -133,34 +143,62 @@ baked.
 | `text-5xl` | 54 | 14 | 15 | none |
 
 Sizes are logical px; the atlas is rasterised at the host contract's
-`display.rasterDensity` (Tab5: 2; StopWatch, StickS3, AtomS3: 1).
+`display.rasterDensity` (Tab5: 2; StopWatch, StickS3, AtomS3, CoreP4X: 1).
 
-Limits (PocketJS v0.17.0 to the pinned `4f0dabf5`, same slot table):
+### Application slots
 
-- **No arbitrary text sizes.** `text-[108px]`, `text-[64px]`, `text-[16px]`,
-  `text-3xl` and `text-6xl` are unknown utilities: the class string does not
-  compile (a warning, an error with `--strict-classes`) and the node gets none
-  of its styles. Spacing utilities accept `[Npx]`; text size does not.
-- `font-mono` exists at 12, 14 and 16 px only; `font-mono` with another size
-  is a compile error. `font-bold font-mono` uses the mono slot (no bold mono).
-- Three faces per application, one per role, used for every size of that
-  role, plus `fonts.json` fallback faces for codepoints those faces lack.
-  A fourth family at a table size (Commissioner beside Montserrat) is not
-  possible.
-- 21 of the 24 slots (`MAX_FONT_SLOTS`) are assigned. New sizes need an
-  upstream change of the slot table; this repository does not change it.
+`app.fonts.slots` binds a slot from 24 to 63 to a size (6 to 200 logical
+px) and a face: `regular`, `bold`, `mono`, or a name from `app.fonts.faces`,
+which maps lower-case names to `.ttf` / `.otf` files with the same path
+rules as the three roles. `text-[Npx]` selects the slot bound to N px and
+the face the class names: `regular` without a weight utility, `bold` with
+`font-bold`, `mono` with `font-mono`, a named face with `font-<name>`. A
+bound (px, face) pair wins over a built-in slot of the same pair.
+
+```ts
+fonts: {
+  regular: "fonts/Montserrat-Medium.ttf",
+  faces: { commissioner: "fonts/Commissioner-Medium.ttf" },
+  slots: [{ slot: 24, px: 64, face: "commissioner" }],
+},
+// <Text class="text-[64px] font-commissioner">12</Text>
+```
+
+### Limits
+
+PocketJS v0.18.0, the pinned `cd651c36`; the built-in ramp is the same as
+in v0.17.0.
+
+- **The AOT compile does not bind application slots.** `tools/build.ts`
+  (JS bundle) calls `registerFontSlots` with `app.fonts.slots`;
+  `tools/aot-compile.ts` does not, so the AOT compile of a class that selects
+  one fails with `no font slot for 64px; bind one in app.fonts.slots`. Every
+  application in this repository builds in both modes, so none declares
+  `app.fonts.slots`.
+- A size no slot binds fails the build: `text-[108px]` without a bound slot
+  is `no font slot for 108px; bind one in app.fonts.slots`. `text-[16px]`
+  selects slot 2, like `text-base`. `text-3xl` and `text-6xl` are unknown
+  utilities: the class string does not compile (a warning, an error with
+  `--strict-classes`) and the node gets none of its styles.
+- `font-mono` exists at 12, 14 and 16 px in the ramp; `text-lg font-mono`
+  is `no monospace font slot for 18px`. `font-bold font-mono` uses the mono
+  slot (no bold mono).
+- Without application slots, three faces per application, one per role,
+  used for every size of that role, plus `fonts.json` fallback faces for
+  codepoints those faces lack. A fourth family (Commissioner beside
+  Montserrat) is a named face at an application slot, so it is JS-only.
 
 ### Sizes outside the table
 
-Draw them as images. For digits, which is what the factories show at these
-sizes, the image set is small:
+In an application that builds in AOT mode, draw them as images. For digits,
+which is what the factories show at these sizes, the image set is small:
 
 | Text | Image set | Pixels | RGBA8888 | RGBA4444 |
 | --- | --- | --- | --- | --- |
 | Commissioner Medium 64 px | digits 0–9, ink boxes 21–37 × 44–46 | 14,546 | 58,184 B | 29,092 B |
 | Commissioner Medium 108 px | digits 0–9, ink boxes 34–61 × 75–78 | 41,134 | 164,536 B | 82,268 B |
 
-For comparison, an atlas at those sizes (if a slot existed) at density 1:
+For comparison, an application slot at those sizes bakes (JS mode, density 1):
 Commissioner 108 px with the ASCII charset every atlas carries is 1,392,496 B
 (cell 109×133), with only `0-9:.` 114,234 B; 64 px ASCII is 493,744 B.
 
