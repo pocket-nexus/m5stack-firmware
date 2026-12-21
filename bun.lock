@@ -18,7 +18,7 @@
     },
     "third_party/pocketjs": {
       "name": "@pocketjs/framework",
-      "version": "0.17.0",
+      "version": "0.18.0",
       "dependencies": {
         "@babel/core": "7.29.7",
         "@babel/preset-typescript": "7.29.7",
