@@ -84,9 +84,9 @@ static void publish_eth(void) {
   memcpy(gateway, s_gateway, sizeof(gateway));
   state = s_got_ip ? 2 : s_link ? 1 : 0;
   taskEXIT_CRITICAL(&s_mux);
-  m5_pocket_bridge_set_text("ethIp", ip);
-  m5_pocket_bridge_set_text("ethGateway", gateway);
-  m5_pocket_bridge_set_number("ethState", state);
+  pocket_bridge_set_text("ethIp", ip);
+  pocket_bridge_set_text("ethGateway", gateway);
+  pocket_bridge_set_number("ethState", state);
 }
 
 /* Link down or driver stopped: link, address and gateway cleared. */
@@ -289,7 +289,7 @@ static struct {
 static void publish_rows_locked(void) {
   char text[NET_PING_TARGETS * (NET_PING_TEXT_MAX + 3)];
   net_ping_rows_format(s_rows, NET_PING_TARGETS, text, sizeof(text));
-  m5_pocket_bridge_set_text("pingRows", text);
+  pocket_bridge_set_text("pingRows", text);
 }
 
 static void set_row(int row, uint8_t dot, uint8_t tone, const char *text) {
@@ -317,13 +317,13 @@ static void clear_rows(void) {
 }
 
 static void publish_summary(const char *text, uint8_t tone) {
-  m5_pocket_bridge_set_number("pingSummaryTone", tone);
-  m5_pocket_bridge_set_text("pingSummary", text);
+  pocket_bridge_set_number("pingSummaryTone", tone);
+  pocket_bridge_set_text("pingSummary", text);
 }
 
 static void publish_running(bool running) {
   s_ping_running = running;
-  m5_pocket_bridge_set_bool("pingRunning", running);
+  pocket_bridge_set_bool("pingRunning", running);
 }
 
 static void on_ping_reply(esp_ping_handle_t session, void *arg) {
@@ -541,7 +541,7 @@ static volatile bool s_ntp_ok;
 
 static void publish_ntp(bool available) {
   s_ntp_ok = available;
-  m5_pocket_bridge_set_bool("ntpReady", available);
+  pocket_bridge_set_bool("ntpReady", available);
 }
 
 bool net_sntp_local_time(struct tm *out) {
@@ -692,7 +692,7 @@ void net_svc_start(void) {
 
 void net_svc_frame(void) {}
 
-bool net_svc_request(const m5_pocket_request *request) {
+bool net_svc_request(const pocket_app_request *request) {
   if (svc_is(request, "pingPage")) {
     if (svc_arg(request, 0) != 0) {
       clear_rows();

@@ -1,6 +1,6 @@
 // Device state module (docs/APP-HOST.md): every host-provided value and every
 // request to the host. The board publishes values under these field names
-// with m5_pocket_bridge_*; in JS mode main.tsx delivers them through the
+// with pocket_bridge_*; in JS mode main.tsx delivers them through the
 // host* functions, in AOT mode the Rust host writes the fields directly and
 // never calls them, so they only assign. Models reach the hardware only
 // through this module.

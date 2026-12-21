@@ -1,5 +1,5 @@
 // Device bridge state (docs/APP-HOST.md). The board publishes the
-// "board → app" fields by name through m5_pocket_bridge_*; the application
+// "board → app" fields by name through pocket_bridge_*; the application
 // asks the board for work only through request(). Views and models reach
 // hardware only through this module.
 //

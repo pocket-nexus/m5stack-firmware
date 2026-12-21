@@ -1,7 +1,7 @@
 // The device data bridge of the CoreP4X factory demo (docs/APP-HOST.md):
 // every value the board provides and every request the application makes of
 // the board. The board publishes values under these field names
-// (m5_pocket_bridge_set_*); in JS mode main.tsx delivers them through the
+// (pocket_bridge_set_*); in JS mode main.tsx delivers them through the
 // host* functions, in AOT mode the Rust host writes device_<name>_mut().
 // Requests are strings "<name> <arg>..." drained after each frame.
 import { clear, copy, i32, len, push, type f32, type f64 } from "@pocketjs/framework/solid/std";

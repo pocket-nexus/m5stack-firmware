@@ -64,14 +64,14 @@ static struct {
 } s_send;
 
 static void publish_result(const char *text, uint8_t tone) {
-  m5_pocket_bridge_set_number("irResultTone", tone);
-  m5_pocket_bridge_set_text("irResult", text);
+  pocket_bridge_set_number("irResultTone", tone);
+  pocket_bridge_set_text("irResult", text);
 }
 
 static void publish_state(void) {
-  m5_pocket_bridge_set_bool("irReady", s_ready);
-  m5_pocket_bridge_set_bool("irInitializing", s_initializing);
-  m5_pocket_bridge_set_bool("irSending", s_sending);
+  pocket_bridge_set_bool("irReady", s_ready);
+  pocket_bridge_set_bool("irInitializing", s_initializing);
+  pocket_bridge_set_bool("irSending", s_sending);
 }
 
 /* ---- receive --------------------------------------------------------------
@@ -104,10 +104,10 @@ static void received(const rmt_symbol_word_t *symbols, size_t count) {
   taskENTER_CRITICAL(&s_mux);
   const uint32_t frames = ++s_frames;
   taskEXIT_CRITICAL(&s_mux);
-  m5_pocket_bridge_set_number("irAddress", frame.address);
-  m5_pocket_bridge_set_number("irCommand", frame.command);
-  m5_pocket_bridge_set_bool("irRepeat", frame.repeat);
-  m5_pocket_bridge_set_number("irFrames", frames);
+  pocket_bridge_set_number("irAddress", frame.address);
+  pocket_bridge_set_number("irCommand", frame.command);
+  pocket_bridge_set_bool("irRepeat", frame.repeat);
+  pocket_bridge_set_number("irFrames", frames);
 }
 
 static void rx_task(void *arg) {
@@ -251,7 +251,7 @@ static esp_err_t driver_init(void) {
 static void init_task(void *arg) {
   (void)arg;
   if (m5_corep4x_set_switch(M5_COREP4X_SWITCH_L3B, true) == ESP_OK) {
-    m5_pocket_bridge_set_bool("railL3B", true);
+    pocket_bridge_set_bool("railL3B", true);
   } else {
     ESP_LOGW(TAG, "L3B on failed");
   }
@@ -332,7 +332,7 @@ static void send_task(void *arg) {
       const uint16_t next = (uint16_t)(s_send.command + 1u);
       snprintf(text, sizeof(text), "TX 0x%04X/0x%04X -> %s  next cmd 0x%04X",
                s_send.address, s_send.command, esp_err_to_name(err), next);
-      m5_pocket_bridge_post_event("irNext", next);
+      pocket_bridge_post_event("irNext", next);
     } else {
       snprintf(text, sizeof(text), "TX NEC addr 0x%04X cmd 0x%04X -> %s",
                s_send.address, s_send.command, esp_err_to_name(err));
@@ -345,7 +345,7 @@ static void send_task(void *arg) {
 }
 
 /* ir_send_event_cb */
-static void start_send(const m5_pocket_request *request) {
+static void start_send(const pocket_app_request *request) {
   if (s_initializing || s_sending) {
     return;
   }
@@ -370,7 +370,7 @@ void ir_svc_start(void) {}
 
 void ir_svc_frame(void) {}
 
-bool ir_svc_request(const m5_pocket_request *request) {
+bool ir_svc_request(const pocket_app_request *request) {
   if (svc_is(request, "ir")) {
     if (svc_arg(request, 0) == 0) {
       return true;
@@ -396,7 +396,7 @@ bool ir_svc_request(const m5_pocket_request *request) {
     taskENTER_CRITICAL(&s_mux);
     s_frames = 0;
     taskEXIT_CRITICAL(&s_mux);
-    m5_pocket_bridge_set_number("irFrames", 0);
+    pocket_bridge_set_number("irFrames", 0);
     return true;
   }
   return false;

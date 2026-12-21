@@ -74,10 +74,10 @@ static void sleep_sequence(const wake_options_t *wake) {
            wake->rtc_seconds, wake->touch, wake->imu);
   /* The application stops drawing first (the factory stops its LVGL demo
    * task); its frame hooks no longer run after this. */
-  m5_pocket_app *app = svc_app();
+  pocket_app *app = svc_app();
   if (app) {
     services_set_app(NULL);
-    m5_pocket_app_stop(app);
+    pocket_app_stop(app);
   }
   rtc_svc_sleep();
   imu_svc_sleep();
@@ -127,7 +127,7 @@ static void start_sleep(const wake_options_t *wake) {
                            configMAX_PRIORITIES - 4, NULL) != pdPASS) {
     free(copy);
     s_busy = false;
-    m5_pocket_bridge_set_text("sleepError", "cannot create worker task");
+    pocket_bridge_set_text("sleepError", "cannot create worker task");
   }
 }
 
@@ -148,7 +148,7 @@ static void off_task(void *arg) {
       code = PM1_ERR_I2C_COMM;
     }
     s_busy = false;
-    m5_pocket_bridge_post_event("powerOff", code);
+    pocket_bridge_post_event("powerOff", code);
   } else {
     vTaskDelay(pdMS_TO_TICKS(200));
     esp_restart();
@@ -176,7 +176,7 @@ static void sample_vbat(uint16_t *ring, size_t *count, size_t *next) {
       m5_corep4x_power_read(&power) == ESP_OK ? power.battery_mv : 0;
   if (mv == 0) {
     if (*count < VBAT_SAMPLES) {
-      m5_pocket_bridge_set_number("vbatFiltered", 0);
+      pocket_bridge_set_number("vbatFiltered", 0);
     }
     return;
   }
@@ -186,7 +186,7 @@ static void sample_vbat(uint16_t *ring, size_t *count, size_t *next) {
     (*count)++;
   }
   if (*count < VBAT_SAMPLES) {
-    m5_pocket_bridge_set_number("vbatFiltered", 0);
+    pocket_bridge_set_number("vbatFiltered", 0);
     return;
   }
   uint16_t sorted[VBAT_SAMPLES];
@@ -196,14 +196,14 @@ static void sample_vbat(uint16_t *ring, size_t *count, size_t *next) {
   for (size_t i = 2; i < VBAT_SAMPLES - 2; i++) {
     sum += sorted[i];
   }
-  m5_pocket_bridge_set_number("vbatFiltered", (sum + 5) / 10);
+  pocket_bridge_set_number("vbatFiltered", (sum + 5) / 10);
 }
 
 static void publish_rails(void) {
   for (size_t i = 0; i < RAIL_COUNT; i++) {
     bool on = false;
     if (m5_corep4x_get_switch(RAILS[i].which, &on) == ESP_OK) {
-      m5_pocket_bridge_set_bool(RAILS[i].value, on);
+      pocket_bridge_set_bool(RAILS[i].value, on);
     }
   }
 }
@@ -213,7 +213,7 @@ static void publish_gpio_levels(void) {
   for (int i = 0; i < GPIO_COUNT; i++) {
     levels[i] = (float)gpio_get_level((gpio_num_t)i);
   }
-  m5_pocket_bridge_set_array("gpioLevels", levels, GPIO_COUNT);
+  pocket_bridge_set_array("gpioLevels", levels, GPIO_COUNT);
 }
 
 /* The PM1 button: a single click puts the board to sleep after 1 s when
@@ -265,7 +265,7 @@ static void power_task(void *arg) {
       s_vbat_reset = false;
       count = 0;
       next = 0;
-      m5_pocket_bridge_set_number("vbatFiltered", 0);
+      pocket_bridge_set_number("vbatFiltered", 0);
     }
     if (s_page) {
       sample_vbat(ring, &count, &next);
@@ -291,7 +291,7 @@ static void set_rail(const char *name, bool on) {
       ESP_LOGW(TAG, "%s update failed: %s", name, esp_err_to_name(err));
       return;
     }
-    m5_pocket_bridge_set_bool(RAILS[i].value, on);
+    pocket_bridge_set_bool(RAILS[i].value, on);
     if (RAILS[i].which == M5_COREP4X_SWITCH_AUDIO ||
         RAILS[i].which == M5_COREP4X_SWITCH_SPEAKER) {
       bool codec = false;
@@ -310,7 +310,7 @@ static void set_backlight(int percent) {
   if (m5_corep4x_backlight_set((uint32_t)percent) == ESP_OK) {
     s_backlight = (uint8_t)percent;
   }
-  m5_pocket_bridge_set_number("backlight", s_backlight);
+  pocket_bridge_set_number("backlight", s_backlight);
 }
 
 static void set_charge(int value) {
@@ -324,9 +324,9 @@ static void set_charge(int value) {
     ESP_LOGW(TAG, "charge update failed: %s", esp_err_to_name(err));
   }
   const m5_corep4x_charge_t now = m5_corep4x_charge();
-  m5_pocket_bridge_set_number("charge", now == M5_COREP4X_CHARGE_650MA   ? 2
-                                        : now == M5_COREP4X_CHARGE_180MA ? 1
-                                                                         : 0);
+  pocket_bridge_set_number("charge", now == M5_COREP4X_CHARGE_650MA   ? 2
+                                     : now == M5_COREP4X_CHARGE_180MA ? 1
+                                                                      : 0);
 }
 
 /* apply_m5bus_gpio_config. */
@@ -352,9 +352,9 @@ static void configure_gpio(int gpio, bool output, bool level, bool open_drain,
       err = gpio_set_level((gpio_num_t)gpio, level ? 1 : 0);
     }
   }
-  m5_pocket_bridge_set_text("gpioConfigError",
-                            err == ESP_OK ? "" : esp_err_to_name(err));
-  m5_pocket_bridge_post_event("gpioConfig", err == ESP_OK ? 0 : -1);
+  pocket_bridge_set_text("gpioConfigError",
+                         err == ESP_OK ? "" : esp_err_to_name(err));
+  pocket_bridge_post_event("gpioConfig", err == ESP_OK ? 0 : -1);
 }
 
 static void start_off(bool power_off) {
@@ -366,12 +366,12 @@ static void start_off(bool power_off) {
                   configMAX_PRIORITIES - 4, NULL) != pdPASS) {
     s_busy = false;
     if (power_off) {
-      m5_pocket_bridge_post_event("powerOff", PM1_ERR_INTERNAL);
+      pocket_bridge_post_event("powerOff", PM1_ERR_INTERNAL);
     }
   }
 }
 
-bool power_svc_request(const m5_pocket_request *request) {
+bool power_svc_request(const pocket_app_request *request) {
   if (svc_is(request, "rail")) {
     char name[16] = {0};
     int on = 0;
@@ -449,15 +449,15 @@ static void publish_version(void) {
   char text[64];
   snprintf(text, sizeof(text), "V%s.%02d%02d%02d-%02d%02d%02d", version,
            year % 100, mon, day, hour, minute, second);
-  m5_pocket_bridge_set_text("firmwareVersion", text);
+  pocket_bridge_set_text("firmwareVersion", text);
 }
 
 void power_svc_start(void) {
-  m5_pocket_bridge_set_bool("pm1Ready", m5_corep4x_pmic_ready());
-  m5_pocket_bridge_set_bool("pybReady", m5_corep4x_expander_ready());
-  m5_pocket_bridge_set_number("backlight", s_backlight);
-  m5_pocket_bridge_set_number("charge", 1);
-  m5_pocket_bridge_set_number("vbatFiltered", 0);
+  pocket_bridge_set_bool("pm1Ready", m5_corep4x_pmic_ready());
+  pocket_bridge_set_bool("pybReady", m5_corep4x_expander_ready());
+  pocket_bridge_set_number("backlight", s_backlight);
+  pocket_bridge_set_number("charge", 1);
+  pocket_bridge_set_number("vbatFiltered", 0);
   publish_version();
   if (m5_corep4x_pmic_ready()) {
     uint8_t source = 0;

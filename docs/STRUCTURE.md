@@ -30,8 +30,8 @@ Installed as a dependency in `package.json`, `@pocketjs/targets` owns:
 - The five M5Stack board BSPs (`m5_bsp_tab5`, `m5_bsp_stopwatch`,
   `m5_bsp_sticks3`, `m5_bsp_corep4x`, `m5_bsp_atoms3`), host entry points,
   `sdkconfig.defaults`, and partition tables.
-- The shared ESP-IDF application host (`m5_pocket_app`, `m5_pocket_aot`,
-  `m5_pocket_aot_build`, and the `@pocketjs/targets/bridge` JS bridge).
+- The shared ESP-IDF application host (`pocket_app`, `pocket_app_aot`,
+  `pocket_app_aot_build`, and the `@pocketjs/targets/bridge` JS bridge).
 - Reusable peripheral modules (`m5stackTab5Peripherals`,
   `m5stackStickS3Peripherals`, `m5stackAtomS3Peripherals`).
 - The ESP-IDF staging, autolink C hook code generator, AOT Cargo workspace

@@ -13,7 +13,7 @@
 #include "audio_player.h"
 #include "audio_svc.h"
 #include "esp_log.h"
-#include "m5_pocket/bridge.h"
+#include "pocket_app/bridge.h"
 
 static const char *TAG = "audio_music";
 
@@ -52,15 +52,15 @@ static struct {
 static void publish(int state, int elapsed, int duration) {
   if (state != s_published.state) {
     s_published.state = state;
-    m5_pocket_bridge_set_number("musicState", state);
+    pocket_bridge_set_number("musicState", state);
   }
   if (elapsed != s_published.elapsed) {
     s_published.elapsed = elapsed;
-    m5_pocket_bridge_set_number("musicElapsedMs", elapsed);
+    pocket_bridge_set_number("musicElapsedMs", elapsed);
   }
   if (duration != s_published.duration) {
     s_published.duration = duration;
-    m5_pocket_bridge_set_number("musicDurationMs", duration);
+    pocket_bridge_set_number("musicDurationMs", duration);
   }
 }
 
@@ -259,6 +259,6 @@ void audio_music_tick(void) {
     for (int i = 0; i < AUDIO_MUSIC_BARS; i++) {
       values[i] = (float)heights[i];
     }
-    m5_pocket_bridge_set_array("musicBars", values, AUDIO_MUSIC_BARS);
+    pocket_bridge_set_array("musicBars", values, AUDIO_MUSIC_BARS);
   }
 }

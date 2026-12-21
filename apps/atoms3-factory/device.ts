@@ -1,6 +1,6 @@
 // Device state module: every host-provided value and every request to the
 // host (docs/APP-HOST.md). The board publishes values under these field
-// names (m5_pocket_bridge_*); in JS mode main.tsx delivers them through the
+// names (pocket_bridge_*); in JS mode main.tsx delivers them through the
 // host* functions, in AOT mode the Rust host writes device_<name>_mut().
 // Without a board (desktop and web previews) `attached` stays false and the
 // root model simulates the values (simulate* below).

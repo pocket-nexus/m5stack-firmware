@@ -104,7 +104,7 @@ README 列出了它复刻的出厂界面，以及与出厂固件的全部已知�
 | --- | --- | --- |
 | 固件包含什么 | bundle（`.pkb`：JavaScript 与资源包）和 QuickJS 引擎 | MicroTS 由视图和模型生成的 Rust 代码；无 JavaScript 引擎，无 bundle |
 | 应用如何运行 | QuickJS 解释执行 bundle；PocketJS 核心负责布局和绘制 | 编译后的应用直接调用 PocketJS 核心 |
-| 板级数值与请求（`device.ts`） | `main.tsx` 通过 `@pocketjs/targets/bridge` 接入 `globalThis.m5` | 自动生成的 AOT 工作区通过生成访问器写入 `device.ts` 字段 |
+| 板级数值与请求（`device.ts`） | `main.tsx` 通过 `@pocketjs/targets/bridge` 接入 `globalThis.pocketDevice` | 自动生成的 AOT 工作区通过生成访问器写入 `device.ts` 字段 |
 | 触摸 | 由框架的点击识别器处理 | host 把一次接触转换为对其下方可聚焦视图的按压；无手势和滚动事件 |
 | 图片 | 位于 bundle 的资源包中 | 烘焙进 flash；按应用配置在首次绘制时解码（`"in-place"`）或在启动时复制到堆中（`"preload"`） |
 | 内存 | QuickJS 堆，有 PSRAM 的开发板从 PSRAM 分配（上限：StickS3 4 MiB、StopWatch 6 MiB、CoreP4X 16 MiB、Tab5 24 MiB） | 无 QuickJS 堆；无需 PSRAM |
@@ -219,7 +219,7 @@ bun tools/screenshots.ts                         # 全部开发板，或指定�
 
 该工具把每个应用编译到 `.pocket-build/screenshots/`，按预设流程操作界面，
 并写出 `docs/images/<board>-<screen>.png`。没有开发板时，各应用会模拟设备数值；
-一个替代 host 中 `globalThis.m5` 的桩对象负责传入流程设定的按键和传感器数值。
+一个替代 host 中 `globalThis.pocketDevice` 的桩对象负责传入流程设定的按键和传感器数值。
 
 ## 工作原理
 
@@ -230,7 +230,7 @@ apps/<app>/                    TSX 视图、TS 模型、device.ts、字体、图
         │
         ▼  bun run pocket build
 @pocketjs/targets              生成 ESP-IDF 工程、autolink 钩子、AOT 工作区
-  ├─ kits/esp-idf/             m5_pocket_app（JS/AOT host）、m5_pocket_aot、esptool 烧录器
+  ├─ kits/esp-idf/             pocket_app（JS/AOT host）、pocket_app_aot、esptool 烧录器
   └─ targets/m5stack-<board>/  板级支持（m5_bsp_<board>）、host 入口、外设模块、sdkconfig、分区表
         │
         ▼
@@ -238,11 +238,11 @@ third_party/pocketjs/          编译器、MicroTS、Rust UI 核心、ESP-IDF �
 ```
 
 - **板级 target（`@pocketjs/targets`）** 打包各开发板的 BSP、显示与输入初始化、
-  `sdkconfig.defaults`、分区表、可复用外设模块以及共享的 `m5_pocket_app` /
-  `m5_pocket_aot` host。
+  `sdkconfig.defaults`、分区表、可复用外设模块以及共享的 `pocket_app` /
+  `pocket_app_aot` host。
 - **应用（`apps/`）** 只保留 TSX/TS 界面、字体、图片以及产品专属原生服务插件
   （`apps/<app>/native/`）。StickS3 与 AtomS3 不含任何本地 C 或 Rust 代码。
-- **设备桥**按名称传递数值：原生模块调用 `m5_pocket_bridge_set_*` 发布数值，应用
+- **设备桥**按名称传递数值：原生模块调用 `pocket_bridge_set_*` 发布数值，应用
   读取 `device.ts` 同名字段；应用发送的 `device.request("...")` 字符串自动分发给
   已组合原生模块的 `onRequest` 钩子。
 

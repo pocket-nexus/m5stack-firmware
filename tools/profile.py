@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Host side of the frame profiler (CONFIG_M5_POCKET_APP_PROFILE).
+"""Host side of the frame profiler (CONFIG_POCKET_APP_PROFILE).
 
 Run with the ESP-IDF Python environment (pyserial, the target's addr2line):
 
@@ -7,7 +7,7 @@ Run with the ESP-IDF Python environment (pyserial, the target's addr2line):
       Capture the device log into LOG and run console steps:
         "5s"      wait 5 seconds
         "@name"   start a section (a marker line "### name" in the log)
-        other     one console line, see m5_pocket_app/src/profile_tools.c
+        other     one console line, see pocket_app/src/profile_tools.c
                   in @pocketjs/targets (t, u, p, w, k, r, c)
   profile.py table LOG [--slow]
       Average and peak stage times per section, in milliseconds.
@@ -109,15 +109,15 @@ def sections_of(path):
         marker = re.match(r"\s*[\d.]+ ### (?!>)(.*)", line)
         if marker:
             name = marker.group(1).strip()
-        elif "m5_prof: P " in line:
-            row = fields(line.split("m5_prof: P ", 1)[1])
+        elif "pocket_prof: P " in line:
+            row = fields(line.split("pocket_prof: P ", 1)[1])
             # A line cut by a reset or mixed with a dump is dropped.
             if all(k in row for k in need) and all("/" in row[k] for k in ["tick", "hook"] + STAGES):
                 sections.setdefault(name, []).append(row)
-        elif "m5_prof: S " in line:
-            slow.append((name, line.split("m5_prof: S ", 1)[1].strip()))
-        elif "m5_prof: N " in line:
-            notes[name].append(line.split("m5_prof: N ", 1)[1].strip())
+        elif "pocket_prof: S " in line:
+            slow.append((name, line.split("pocket_prof: S ", 1)[1].strip()))
+        elif "pocket_prof: N " in line:
+            notes[name].append(line.split("pocket_prof: N ", 1)[1].strip())
     return sections, slow, notes
 
 
@@ -167,9 +167,9 @@ def symbols(path, elf, which, top, only):
     names = STAGES + ["outside"]
     captures, current, header = [], None, None
     for line in open(path, errors="replace"):
-        if "m5_prof: C begin" in line:
-            current, header = [], line.split("m5_prof: C begin", 1)[1].strip()
-        elif "m5_prof: C end" in line and current is not None:
+        if "pocket_prof: C begin" in line:
+            current, header = [], line.split("pocket_prof: C begin", 1)[1].strip()
+        elif "pocket_prof: C end" in line and current is not None:
             captures.append((header, current))
             current = None
         elif current is not None:

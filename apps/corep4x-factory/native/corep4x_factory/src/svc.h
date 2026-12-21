@@ -3,7 +3,7 @@
  * values it publishes:
  *
  *   start()    once, from app_main, before the application starts;
- *   frame()    on the app task before every frame (m5_pocket_app
+ *   frame()    on the app task before every frame (pocket_app
  *              before_frame): publish values, upload textures;
  *   request()  for each application request, on the app host's helper task
  *              with an internal stack while the app task waits (the app
@@ -11,15 +11,15 @@
  *              allowed there; returns true when the module handled it.
  *
  * frame() runs on the PSRAM stack: flash work from there goes through
- * m5_pocket_app_run_internal.
+ * pocket_app_run_internal.
  *
  * Long work (scans, file tests, audio, pings) runs on tasks of the module;
- * those tasks publish through m5_pocket_bridge_set_* (thread-safe). */
+ * those tasks publish through pocket_bridge_set_* (thread-safe). */
 #pragma once
 
 #include "esp_lcd_touch.h"
-#include "m5_pocket/app.h"
-#include "m5_pocket/bridge.h"
+#include "pocket_app/app.h"
+#include "pocket_app/bridge.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -40,14 +40,14 @@ static inline uint16_t svc_color(uint32_t rgb) {
 }
 
 /* The request's first word is `name`. */
-bool svc_is(const m5_pocket_request *request, const char *name);
+bool svc_is(const pocket_app_request *request, const char *name);
 /* The request text after its first word and one space ("" when none). */
-const char *svc_rest(const m5_pocket_request *request);
+const char *svc_rest(const pocket_app_request *request);
 /* Argument i as an integer (0 when missing). */
-int svc_arg(const m5_pocket_request *request, size_t i);
+int svc_arg(const pocket_app_request *request, size_t i);
 
-/* The running application (NULL before m5_pocket_app_start returned). */
-m5_pocket_app *svc_app(void);
+/* The running application (NULL before pocket_app_start returned). */
+pocket_app *svc_app(void);
 /* Uploads an RGB565 picture (PSM_5650: red in the low 5 bits) as the image
  * `name` the views draw and publishes the new handle as the number
  * `handle_value`. Call from frame() or request(). */
@@ -68,7 +68,7 @@ void svc_pref_set(const char *key, bool value);
 #define SVC_MODULE(name)                                                       \
   void name##_start(void);                                                     \
   void name##_frame(void);                                                     \
-  bool name##_request(const m5_pocket_request *request)
+  bool name##_request(const pocket_app_request *request)
 
 /* svc_power.c: rails, backlight, charge, VBAT, M5-Bus GPIOs, power off,
  * restart, PM1 button, deep sleep. */

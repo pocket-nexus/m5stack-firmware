@@ -21,7 +21,7 @@ idf_component_register(
         "src/svc_storage.c"
     INCLUDE_DIRS "include"
     PRIV_INCLUDE_DIRS "src"
-    REQUIRES m5_bsp_corep4x m5_target_corep4x m5_pocket_app
+    REQUIRES m5_bsp_corep4x m5_target_corep4x pocket_app
     PRIV_REQUIRES
         esp_app_format
         esp_driver_dma
@@ -44,8 +44,8 @@ idf_component_register(
         spiffs
     REQUIRED_IDF_TARGETS esp32p4
 )
-if(COMMAND m5_strict_warnings)
-    m5_strict_warnings(${COMPONENT_LIB})
+if(COMMAND pocket_strict_warnings)
+    pocket_strict_warnings(${COMPONENT_LIB})
 endif()
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
