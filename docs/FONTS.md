@@ -2,10 +2,11 @@
 
 **An application chooses its regular, bold and monospace faces with
 `app.fonts` in its `pocket.host.config.ts`. `tools/pocket compile` bakes the
-font atlases from those faces in JS mode and in AOT mode. Text sizes stay
-those of the built-in slot table of the pinned PocketJS (10, 12, 14, 16, 18,
-20, 24, 36 and 54 logical px); other sizes are drawn as images, because the
-AOT compile does not bind application slots ([limits](#limits)).**
+font atlases from those faces in JS mode and in AOT mode. The applications use
+the built-in slot table of the pinned PocketJS (10, 12, 14, 16, 18, 20, 24, 36
+and 54 logical px); `app.fonts.slots` binds further sizes in both modes, and
+the factories draw large digits as images, which take less flash than an
+atlas ([sizes outside the table](#sizes-outside-the-table)).**
 
 Without `app.fonts` PocketJS bakes Inter Regular, Inter Bold and JetBrains
 Mono Regular (`third_party/pocketjs/assets/fonts/`).
@@ -111,10 +112,9 @@ rebuilds.
 
 After bumping `third_party/pocketjs`, check that the slot table
 (`framework/compiler/tailwind.ts`, `MAX_FONT_SLOTS` in
-`contracts/spec/spec.ts`) is unchanged, and whether `tools/aot-compile.ts`
-now calls `registerFontSlots` as `tools/build.ts` does (then AOT binds
-`app.fonts.slots`); otherwise update the tables and limits below. Then run
-`bun tests/fonts/check.ts` and `bun tests/fonts/atlas-cost.ts`.
+`contracts/spec/spec.ts`) is unchanged; otherwise update the tables and
+limits below. Then run `bun tests/fonts/check.ts` and
+`bun tests/fonts/atlas-cost.ts`.
 
 ## Sizes
 
@@ -125,7 +125,7 @@ A font slot is a (px, weight, family) triple. `MAX_FONT_SLOTS` is 64:
 | 0–20 | the built-in ramp below, pinned in `framework/compiler/tailwind.ts` |
 | 21, 22 | PocketUI's run-time faces |
 | 23 | nothing |
-| 24–63 | the application, in `app.fonts.slots`; JS mode only ([limits](#limits)) |
+| 24–63 | the application, in `app.fonts.slots` ([application slots](#application-slots)) |
 
 A build bakes one atlas per slot its class strings use, plus slot 2 (16 px
 regular, the default style), which is always baked.
@@ -166,15 +166,15 @@ fonts: {
 
 ### Limits
 
-PocketJS v0.18.0, the pinned `cd651c36`; the built-in ramp is the same as
-in v0.17.0.
+The pinned `5b2801e8` (v0.18.0 plus pocket-nexus/pocketjs#831); the built-in
+ramp is the same as in v0.17.0.
 
-- **The AOT compile does not bind application slots.** `tools/build.ts`
-  (JS bundle) calls `registerFontSlots` with `app.fonts.slots`;
-  `tools/aot-compile.ts` does not, so the AOT compile of a class that selects
-  one fails with `no font slot for 64px; bind one in app.fonts.slots`. Every
-  application in this repository builds in both modes, so none declares
-  `app.fonts.slots`.
+- **Both compiles bind application slots.** `tools/build.ts` (JS bundle) and
+  `tools/aot-compile.ts` call `registerFontSlots` with `app.fonts.slots`
+  before they compile the class literals. In the v0.18.0 release
+  (`cd651c36`) only the JS bundle does; its AOT compile of a class that
+  selects an application slot fails with
+  `no font slot for 64px; bind one in app.fonts.slots`.
 - A size no slot binds fails the build: `text-[108px]` without a bound slot
   is `no font slot for 108px; bind one in app.fonts.slots`. `text-[16px]`
   selects slot 2, like `text-base`. `text-3xl` and `text-6xl` are unknown
@@ -186,19 +186,21 @@ in v0.17.0.
 - Without application slots, three faces per application, one per role,
   used for every size of that role, plus `fonts.json` fallback faces for
   codepoints those faces lack. A fourth family (Commissioner beside
-  Montserrat) is a named face at an application slot, so it is JS-only.
+  Montserrat) is a named face at an application slot.
 
 ### Sizes outside the table
 
-In an application that builds in AOT mode, draw them as images. For digits,
-which is what the factories show at these sizes, the image set is small:
+An application slot carries the 95 ASCII glyphs every atlas holds, at the
+cell of the widest one ([budgets](#budgets)). No application in this
+repository declares `app.fonts.slots`: the factories show digits at these
+sizes and draw them as images, which is the smaller set:
 
 | Text | Image set | Pixels | RGBA8888 | RGBA4444 |
 | --- | --- | --- | --- | --- |
 | Commissioner Medium 64 px | digits 0–9, ink boxes 21–37 × 44–46 | 14,546 | 58,184 B | 29,092 B |
 | Commissioner Medium 108 px | digits 0–9, ink boxes 34–61 × 75–78 | 41,134 | 164,536 B | 82,268 B |
 
-For comparison, an application slot at those sizes bakes (JS mode, density 1):
+For comparison, an application slot at those sizes bakes (density 1):
 Commissioner 108 px with the ASCII charset every atlas carries is 1,392,496 B
 (cell 109×133), with only `0-9:.` 114,234 B; 64 px ASCII is 493,744 B.
 
