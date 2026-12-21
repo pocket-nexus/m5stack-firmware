@@ -1,7 +1,7 @@
 // The device data bridge of the Tab5 factory demo (docs/APP-HOST.md): every
 // value the board provides and every request the application makes of the
 // board. The board publishes values under these field names
-// (m5_pocket_bridge_set_*); in JS mode main.tsx delivers them through the
+// (pocket_bridge_set_*); in JS mode main.tsx delivers them through the
 // host* functions, in AOT mode the Rust host writes device_<name>_mut().
 // Requests are strings "<name> <arg>..." drained after each frame.
 //
@@ -80,7 +80,7 @@ export let cameraCapturing: boolean = false;
 export let rs485Text: string = "";
 export let rs485Chunks: i32 = 0;
 
-/** The touch contact in logical pixels (published by m5_pocket_app). */
+/** The touch contact in logical pixels (published by pocket_app). */
 export let pointerX: i32 = 0;
 export let pointerY: i32 = 0;
 export let pointerDown: boolean = false;

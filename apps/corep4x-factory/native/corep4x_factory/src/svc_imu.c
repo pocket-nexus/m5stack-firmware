@@ -67,7 +67,7 @@ static imu_gesture_t s_gesture;
 static int s_state = -1;
 
 static void set_state(int state) {
-  m5_pocket_bridge_set_number("imuState", state);
+  pocket_bridge_set_number("imuState", state);
 }
 
 static void publish_pose(imu_quat_t q) {
@@ -154,7 +154,7 @@ static void start_fusion(unsigned generation) {
     s_fusion = task;
     taskEXIT_CRITICAL(&s_lock);
   } else {
-    m5_pocket_bridge_set_text("imuError", "ESP_ERR_NO_MEM");
+    pocket_bridge_set_text("imuError", "ESP_ERR_NO_MEM");
     set_state(FAILED);
     return;
   }
@@ -172,7 +172,7 @@ static void init_task(void *arg) {
     if (err == ESP_OK) {
       start_fusion(atomic_load(&s_generation));
     } else {
-      m5_pocket_bridge_set_text("imuError", esp_err_to_name(err));
+      pocket_bridge_set_text("imuError", esp_err_to_name(err));
       set_state(FAILED);
     }
   }
@@ -200,7 +200,7 @@ static void render_task(void *arg) {
   }
 }
 
-static void hide_markers(void) { m5_pocket_bridge_set_number("imuMarkers", 0); }
+static void hide_markers(void) { pocket_bridge_set_number("imuMarkers", 0); }
 
 /* update_touch_gesture, once per frame: up to two contacts inside the
  * canvas turn the view; markers sit on the fingers. */
@@ -227,12 +227,12 @@ static void update_gesture(void) {
   if (imu_gesture_update(&s_gesture, (int)count, cx, cy, &s_view)) {
     s_view_sequence++;
   }
-  m5_pocket_bridge_set_number("imuMarkers", (double)count);
-  m5_pocket_bridge_set_number("imuMarker0X", cx[0] - MARKER_HALF);
-  m5_pocket_bridge_set_number("imuMarker0Y", cy[0] - MARKER_HALF);
+  pocket_bridge_set_number("imuMarkers", (double)count);
+  pocket_bridge_set_number("imuMarker0X", cx[0] - MARKER_HALF);
+  pocket_bridge_set_number("imuMarker0Y", cy[0] - MARKER_HALF);
   if (count > 1) {
-    m5_pocket_bridge_set_number("imuMarker1X", cx[1] - MARKER_HALF);
-    m5_pocket_bridge_set_number("imuMarker1Y", cy[1] - MARKER_HALF);
+    pocket_bridge_set_number("imuMarker1X", cx[1] - MARKER_HALF);
+    pocket_bridge_set_number("imuMarker1Y", cy[1] - MARKER_HALF);
   }
 }
 
@@ -290,10 +290,10 @@ static void open_window(void) {
   atomic_store(&s_recenter, false);
   s_state = STARTING;
   set_state(STARTING);
-  m5_pocket_bridge_set_text("imuError", "");
+  pocket_bridge_set_text("imuError", "");
   hide_markers();
   if (!s_pixels) {
-    m5_pocket_bridge_set_text("imuError", "ESP_ERR_NO_MEM");
+    pocket_bridge_set_text("imuError", "ESP_ERR_NO_MEM");
     set_state(FAILED);
     return;
   }
@@ -306,7 +306,7 @@ static void open_window(void) {
              xTaskCreate(init_task, "func_imu_init", 4096, NULL, 4, NULL) !=
                  pdPASS) {
     atomic_store(&s_init_running, false);
-    m5_pocket_bridge_set_text("imuError", "ESP_ERR_NO_MEM");
+    pocket_bridge_set_text("imuError", "ESP_ERR_NO_MEM");
     set_state(FAILED);
   }
 }
@@ -320,7 +320,7 @@ static void close_window(void) {
   hide_markers();
 }
 
-bool imu_svc_request(const m5_pocket_request *request) {
+bool imu_svc_request(const pocket_app_request *request) {
   if (svc_is(request, "imu")) {
     if (svc_arg(request, 0)) {
       open_window();

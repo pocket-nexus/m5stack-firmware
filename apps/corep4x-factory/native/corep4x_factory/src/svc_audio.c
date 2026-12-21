@@ -64,7 +64,7 @@ int audio_volume(void) { return s_volume; }
 void audio_amplifier_on(void) {
   const esp_err_t err = m5_corep4x_set_switch(M5_COREP4X_SWITCH_SPEAKER, true);
   if (err == ESP_OK) {
-    m5_pocket_bridge_set_bool("railAudioPA", true);
+    pocket_bridge_set_bool("railAudioPA", true);
   } else {
     ESP_LOGW(TAG, "amplifier: %s", esp_err_to_name(err));
   }
@@ -216,8 +216,8 @@ void audio_svc_start(void) {
   parse_track("startup", _binary_startup_wav_start, _binary_startup_wav_end,
               &s_startup);
   s_boot_sound = svc_pref_get("boot_sound", true);
-  m5_pocket_bridge_set_bool("bootSound", s_boot_sound);
-  m5_pocket_bridge_set_number("volume", s_volume);
+  pocket_bridge_set_bool("bootSound", s_boot_sound);
+  pocket_bridge_set_number("volume", s_volume);
   if (!s_queue ||
       xTaskCreatePinnedToCore(ui_task, "audio_ui", UI_STACK, NULL,
                               AUDIO_UI_PRIORITY, &s_ui_task,
@@ -230,7 +230,7 @@ void audio_svc_start(void) {
 
 void audio_svc_frame(void) { audio_rec_upload(); }
 
-bool audio_svc_request(const m5_pocket_request *request) {
+bool audio_svc_request(const pocket_app_request *request) {
   if (!s_lock) {
     return false;
   }
@@ -260,12 +260,12 @@ bool audio_svc_request(const m5_pocket_request *request) {
     if (audio_ready()) {
       (void)m5_corep4x_audio_set_volume(volume);
     }
-    m5_pocket_bridge_set_number("volume", volume);
+    pocket_bridge_set_number("volume", volume);
   } else if (svc_is(request, "bootSound")) {
     /* set_startup_prompt_audio_enabled: NVS, next boot. */
     s_boot_sound = svc_arg(request, 0) != 0;
     svc_pref_set("boot_sound", s_boot_sound);
-    m5_pocket_bridge_set_bool("bootSound", s_boot_sound);
+    pocket_bridge_set_bool("bootSound", s_boot_sound);
   } else {
     return false;
   }

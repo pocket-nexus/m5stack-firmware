@@ -14,27 +14,27 @@ static const char *PREFS = "corep4_prefs";
 
 static esp_lcd_touch_handle_t s_touch;
 static m5_corep4x_display_t *s_lcd;
-static m5_pocket_app *s_app;
+static pocket_app *s_app;
 static bool s_attached;
 
-bool svc_is(const m5_pocket_request *request, const char *name) {
+bool svc_is(const pocket_app_request *request, const char *name) {
   const size_t length = strlen(name);
   return request->name_length == length &&
          memcmp(request->name, name, length) == 0;
 }
 
-const char *svc_rest(const m5_pocket_request *request) {
+const char *svc_rest(const pocket_app_request *request) {
   if (request->name_length >= request->text_length) {
     return "";
   }
   return request->text + request->name_length + 1;
 }
 
-int svc_arg(const m5_pocket_request *request, size_t i) {
+int svc_arg(const pocket_app_request *request, size_t i) {
   return i < request->argc ? (int)request->args[i] : 0;
 }
 
-m5_pocket_app *svc_app(void) { return s_app; }
+pocket_app *svc_app(void) { return s_app; }
 
 esp_lcd_touch_handle_t svc_touch(void) { return s_touch; }
 
@@ -44,10 +44,10 @@ esp_err_t svc_texture(const char *name, const uint16_t *pixels, uint32_t width,
     return ESP_ERR_INVALID_STATE;
   }
   int32_t handle = -1;
-  const esp_err_t err = m5_pocket_app_set_texture(
+  const esp_err_t err = pocket_app_set_texture(
       s_app, name, pixels, width, height, (size_t)width * 2U, &handle);
   if (err == ESP_OK) {
-    m5_pocket_bridge_set_number(handle_value, handle);
+    pocket_bridge_set_number(handle_value, handle);
   }
   return err;
 }
@@ -113,7 +113,7 @@ static void pref_write(void *context) {
 
 void svc_pref_set(const char *key, bool value) {
   pref_write_t w = {.key = key, .value = value};
-  if (m5_pocket_app_run_internal(pref_write, &w) != ESP_OK) {
+  if (pocket_app_run_internal(pref_write, &w) != ESP_OK) {
     pref_write(&w);
   }
 }
@@ -152,13 +152,13 @@ void services_start(esp_lcd_touch_handle_t touch, m5_corep4x_display_t *lcd) {
   ir_svc_start();
 }
 
-void services_set_app(m5_pocket_app *app) { s_app = app; }
+void services_set_app(pocket_app *app) { s_app = app; }
 
 void services_publish(void *context) {
   (void)context;
   if (!s_attached) {
     s_attached = true;
-    m5_pocket_bridge_set_bool("hostAttached", true);
+    pocket_bridge_set_bool("hostAttached", true);
   }
   power_svc_frame();
   rtc_svc_frame();
@@ -174,7 +174,7 @@ void services_publish(void *context) {
 /* The longest request the application sends ("sdList <path>"). */
 #define REQUEST_TEXT_MAX 256
 
-void services_request(void *context, const m5_pocket_request *request) {
+void services_request(void *context, const pocket_app_request *request) {
   (void)context;
   if (!request || request->struct_size < sizeof(*request)) {
     return;
@@ -187,7 +187,7 @@ void services_request(void *context, const m5_pocket_request *request) {
                             : sizeof(text) - 1;
   memcpy(text, request->text, length);
   text[length] = '\0';
-  m5_pocket_request copy = *request;
+  pocket_app_request copy = *request;
   copy.text = text;
   copy.text_length = length;
   if (request->name >= request->text &&

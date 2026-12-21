@@ -20,9 +20,9 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
-#include "m5_pocket/app.h"
 #include "m5_stopwatch/bsp.h"
 #include "nvs.h"
+#include "pocket_app/app.h"
 #include "sdkconfig.h"
 #include "spectrum.h"
 #include <math.h>
@@ -146,9 +146,9 @@ static void alarms_publish(void) {
       count++;
     }
   }
-  m5_pocket_bridge_set_array("alarmHours", hours, count);
-  m5_pocket_bridge_set_array("alarmMinutes", minutes, count);
-  m5_pocket_bridge_set_array("alarmEnabled", enabled, count);
+  pocket_bridge_set_array("alarmHours", hours, count);
+  pocket_bridge_set_array("alarmMinutes", minutes, count);
+  pocket_bridge_set_array("alarmEnabled", enabled, count);
 }
 
 static void alarms_save(void) {
@@ -247,9 +247,8 @@ static void mic_task(void *arg) {
       continue;
     }
     stopwatch_spectrum_push(hop, &frame);
-    m5_pocket_bridge_set_array("spectrum", frame.bands,
-                               STOPWATCH_SPECTRUM_BANDS);
-    m5_pocket_bridge_set_number("peakHz", frame.peak_hz);
+    pocket_bridge_set_array("spectrum", frame.bands, STOPWATCH_SPECTRUM_BANDS);
+    pocket_bridge_set_number("peakHz", frame.peak_hz);
   }
 }
 
@@ -292,19 +291,19 @@ static void publish_sensors(void) {
     last_battery_us = now_us;
     m5_stopwatch_battery_t battery;
     if (m5_stopwatch_battery_read(&battery) == ESP_OK) {
-      m5_pocket_bridge_set_number("batteryLevel", battery.level);
-      m5_pocket_bridge_set_bool("charging", battery.external_power);
+      pocket_bridge_set_number("batteryLevel", battery.level);
+      pocket_bridge_set_bool("charging", battery.external_power);
     }
   }
 
   m5_stopwatch_imu_sample_t imu;
   if (m5_stopwatch_imu_read(&imu) == ESP_OK) {
-    m5_pocket_bridge_set_number("accelX", imu.accel_x);
-    m5_pocket_bridge_set_number("accelY", imu.accel_y);
-    m5_pocket_bridge_set_number("accelZ", imu.accel_z);
-    m5_pocket_bridge_set_number("gyroX", imu.gyro_x);
-    m5_pocket_bridge_set_number("gyroY", imu.gyro_y);
-    m5_pocket_bridge_set_number("gyroZ", imu.gyro_z);
+    pocket_bridge_set_number("accelX", imu.accel_x);
+    pocket_bridge_set_number("accelY", imu.accel_y);
+    pocket_bridge_set_number("accelZ", imu.accel_z);
+    pocket_bridge_set_number("gyroX", imu.gyro_x);
+    pocket_bridge_set_number("gyroY", imu.gyro_y);
+    pocket_bridge_set_number("gyroZ", imu.gyro_z);
   }
 }
 
@@ -338,12 +337,12 @@ esp_err_t stopwatch_services_start(void) {
     ESP_LOGW(TAG, "audio init failed");
   }
 
-  m5_pocket_bridge_set_number("brightness", settings.brightness);
-  m5_pocket_bridge_set_number("volume", settings.volume);
-  m5_pocket_bridge_set_bool("buttonSfx", settings.sfx);
-  m5_pocket_bridge_set_bool("buttonVibrate", settings.vibrate);
-  m5_pocket_bridge_set_bool("wifiEnabled", settings.wifi);
-  m5_pocket_bridge_set_number("guideLaunchCount", settings.launch_count);
+  pocket_bridge_set_number("brightness", settings.brightness);
+  pocket_bridge_set_number("volume", settings.volume);
+  pocket_bridge_set_bool("buttonSfx", settings.sfx);
+  pocket_bridge_set_bool("buttonVibrate", settings.vibrate);
+  pocket_bridge_set_bool("wifiEnabled", settings.wifi);
+  pocket_bridge_set_number("guideLaunchCount", settings.launch_count);
   alarms_publish();
   if (stopwatch_badge_init() != ESP_OK) {
     ESP_LOGW(TAG, "badge storage unavailable");
@@ -367,13 +366,13 @@ uint32_t stopwatch_services_buttons(void) {
     bits |= BUTTON_B_BIT;
   }
   /* Keys the frame profiler's console holds (0 without the profiler). */
-  bits |= m5_pocket_app_scripted_buttons() & (BUTTON_A_BIT | BUTTON_B_BIT);
+  bits |= pocket_app_scripted_buttons() & (BUTTON_A_BIT | BUTTON_B_BIT);
   return bits;
 }
 
-static m5_pocket_app *running_app;
+static pocket_app *running_app;
 
-void stopwatch_services_set_app(m5_pocket_app *app) { running_app = app; }
+void stopwatch_services_set_app(pocket_app *app) { running_app = app; }
 
 typedef struct {
   stopwatch_badge_image image;
@@ -386,7 +385,7 @@ static void badge_take_image(void *argument) {
 }
 
 /* The one place that hands the badge picture to PocketJS, in both modes:
- * m5_pocket_app_set_texture uploads a newly decoded picture and binds it to
+ * pocket_app_set_texture uploads a newly decoded picture and binds it to
  * the image name the badge view draws; the published handle makes the view
  * remount it. */
 static void badge_texture_update(void) {
@@ -395,56 +394,56 @@ static void badge_texture_update(void) {
   }
   /* The decode reads the FAT partition: on an internal stack. */
   badge_take take = {.changed = false};
-  if (m5_pocket_app_run_internal(badge_take_image, &take) != ESP_OK ||
+  if (pocket_app_run_internal(badge_take_image, &take) != ESP_OK ||
       !take.changed) {
     return;
   }
   stopwatch_badge_image image = take.image;
   int32_t handle = -1;
-  if (m5_pocket_app_set_texture(running_app, "images/badge_slot.png",
-                                image.pixels, image.canvas_w, image.canvas_h,
-                                (size_t)image.canvas_w * sizeof(uint16_t),
-                                &handle) == ESP_OK &&
+  if (pocket_app_set_texture(running_app, "images/badge_slot.png", image.pixels,
+                             image.canvas_w, image.canvas_h,
+                             (size_t)image.canvas_w * sizeof(uint16_t),
+                             &handle) == ESP_OK &&
       image.pixels) {
-    m5_pocket_bridge_set_number("badgeCanvas", image.canvas_w);
+    pocket_bridge_set_number("badgeCanvas", image.canvas_w);
   }
   heap_caps_free(image.pixels);
-  m5_pocket_bridge_set_number("badgeTexture", handle);
+  pocket_bridge_set_number("badgeTexture", handle);
 }
 
 void stopwatch_services_before_frame(void) {
   badge_texture_update();
   const int64_t now_us = esp_timer_get_time();
-  m5_pocket_bridge_set_number("uptimeMs", (double)now_us / 1000.0);
+  pocket_bridge_set_number("uptimeMs", (double)now_us / 1000.0);
 
   time_t now = time(NULL);
   struct tm local;
   localtime_r(&now, &local);
-  m5_pocket_bridge_set_number("year", local.tm_year + 1900);
-  m5_pocket_bridge_set_number("month", local.tm_mon + 1);
-  m5_pocket_bridge_set_number("day", local.tm_mday);
-  m5_pocket_bridge_set_number("weekday", local.tm_wday);
-  m5_pocket_bridge_set_number("hour", local.tm_hour);
-  m5_pocket_bridge_set_number("minute", local.tm_min);
-  m5_pocket_bridge_set_number("second", local.tm_sec);
+  pocket_bridge_set_number("year", local.tm_year + 1900);
+  pocket_bridge_set_number("month", local.tm_mon + 1);
+  pocket_bridge_set_number("day", local.tm_mday);
+  pocket_bridge_set_number("weekday", local.tm_wday);
+  pocket_bridge_set_number("hour", local.tm_hour);
+  pocket_bridge_set_number("minute", local.tm_min);
+  pocket_bridge_set_number("second", local.tm_sec);
 
   const uint32_t keys = stopwatch_services_buttons();
-  m5_pocket_bridge_set_bool("keyA", keys & BUTTON_A_BIT);
-  m5_pocket_bridge_set_bool("keyB", keys & BUTTON_B_BIT);
+  pocket_bridge_set_bool("keyA", keys & BUTTON_A_BIT);
+  pocket_bridge_set_bool("keyB", keys & BUTTON_B_BIT);
 }
 
 /* -------------------------------- requests ------------------------------- */
 
-static bool is(const m5_pocket_request *request, const char *name) {
+static bool is(const pocket_app_request *request, const char *name) {
   return request->name_length == strlen(name) &&
          memcmp(request->name, name, request->name_length) == 0;
 }
 
-static double arg(const m5_pocket_request *request, size_t index) {
+static double arg(const pocket_app_request *request, size_t index) {
   return index < request->argc ? request->args[index] : 0.0;
 }
 
-static void set_rtc(const m5_pocket_request *request) {
+static void set_rtc(const pocket_app_request *request) {
   struct tm time = {
       .tm_year = (int)arg(request, 0) - 1900,
       .tm_mon = (int)arg(request, 1) - 1,
@@ -463,7 +462,7 @@ static void set_rtc(const m5_pocket_request *request) {
   settimeofday(&tv, NULL);
 }
 
-void stopwatch_services_request(const m5_pocket_request *request) {
+void stopwatch_services_request(const pocket_app_request *request) {
   const bool save = arg(request, 1) != 0.0;
   if (is(request, "tone")) {
     const float midi = (float)arg(request, 0);
@@ -498,7 +497,7 @@ void stopwatch_services_request(const m5_pocket_request *request) {
   } else if (is(request, "wifi")) {
     settings.wifi = arg(request, 0) != 0.0;
     settings_save_flag("wifi_enabled", settings.wifi);
-    m5_pocket_bridge_set_text(
+    pocket_bridge_set_text(
         "apMessage",
         settings.wifi ? "Wi-Fi is not available\nin this firmware" : "");
   } else if (is(request, "rtc")) {

@@ -99,7 +99,7 @@ static void scan_task(void *arg) {
   vTaskDelete(NULL);
 }
 
-bool i2c_svc_request(const m5_pocket_request *request) {
+bool i2c_svc_request(const pocket_app_request *request) {
   if (!svc_is(request, "i2cScan")) {
     return false;
   }
@@ -111,8 +111,8 @@ bool i2c_svc_request(const m5_pocket_request *request) {
   if (xTaskCreate(scan_task, "func_i2c", 4096, port_a ? (void *)1 : NULL,
                   configMAX_PRIORITIES - 4, NULL) != pdPASS) {
     atomic_store(&s_running, false);
-    m5_pocket_bridge_set_array("i2cAddresses", NULL, 0);
-    m5_pocket_bridge_post_event("i2cScan", -2);
+    pocket_bridge_set_array("i2cAddresses", NULL, 0);
+    pocket_bridge_post_event("i2cScan", -2);
   }
   return true;
 }
@@ -134,8 +134,8 @@ void i2c_svc_frame(void) {
   if (!done) {
     return;
   }
-  m5_pocket_bridge_set_array("i2cAddresses", found, count);
-  m5_pocket_bridge_post_event("i2cScan", result);
+  pocket_bridge_set_array("i2cAddresses", found, count);
+  pocket_bridge_post_event("i2cScan", result);
   atomic_store(&s_running, false);
 }
 

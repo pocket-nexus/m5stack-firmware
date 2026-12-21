@@ -82,7 +82,7 @@ static bool ready(void) { return s_card && s_inserted && rail_l3b(); }
 /* refresh_sd_status: free / total GiB. */
 static void publish_status(void) {
   const bool ok = ready();
-  m5_pocket_bridge_set_bool("sdReady", ok);
+  pocket_bridge_set_bool("sdReady", ok);
   uint64_t total = 0;
   uint64_t free_bytes = 0;
   if (ok && esp_vfs_fat_info(MOUNT_POINT, &total, &free_bytes) == ESP_OK) {
@@ -90,9 +90,9 @@ static void publish_status(void) {
     const double gib = 1024.0 * 1024.0 * 1024.0;
     snprintf(text, sizeof(text), "%.2f / %.2f GB", (double)free_bytes / gib,
              (double)total / gib);
-    m5_pocket_bridge_set_text("sdStatus", text);
+    pocket_bridge_set_text("sdStatus", text);
   } else {
-    m5_pocket_bridge_set_text("sdStatus", "SD: Not Ready");
+    pocket_bridge_set_text("sdStatus", "SD: Not Ready");
   }
 }
 
@@ -161,11 +161,11 @@ static int compare_entries(const void *a, const void *b) {
  * by name. */
 static void list(const char *path) {
   if (!ready()) {
-    m5_pocket_bridge_set_text("sdListing", "");
-    m5_pocket_bridge_set_text("sdPathError", "");
-    m5_pocket_bridge_set_text("sdFolderSize", "0 B");
+    pocket_bridge_set_text("sdListing", "");
+    pocket_bridge_set_text("sdPathError", "");
+    pocket_bridge_set_text("sdFolderSize", "0 B");
     publish_status();
-    m5_pocket_bridge_post_event("sdListed", 0);
+    pocket_bridge_post_event("sdListed", 0);
     return;
   }
   entry_t *entries = calloc(MAX_ENTRIES, sizeof(entry_t));
@@ -174,9 +174,9 @@ static void list(const char *path) {
   size_t count = 0;
   uint64_t folder = 0;
   if (!dir) {
-    m5_pocket_bridge_set_text("sdPathError", "open dir failed");
+    pocket_bridge_set_text("sdPathError", "open dir failed");
   } else {
-    m5_pocket_bridge_set_text("sdPathError", "");
+    pocket_bridge_set_text("sdPathError", "");
     struct dirent *e;
     while (count < MAX_ENTRIES && (e = readdir(dir)) != NULL) {
       if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) {
@@ -214,13 +214,13 @@ static void list(const char *path) {
       used += (size_t)n;
     }
     text[used] = '\0';
-    m5_pocket_bridge_set_text("sdListing", text);
+    pocket_bridge_set_text("sdListing", text);
   }
   char size[24];
   format_bytes(folder, size, sizeof(size));
-  m5_pocket_bridge_set_text("sdFolderSize", size);
+  pocket_bridge_set_text("sdFolderSize", size);
   publish_status();
-  m5_pocket_bridge_post_event("sdListed", (double)count);
+  pocket_bridge_post_event("sdListed", (double)count);
   free(entries);
   free(text);
 }
@@ -319,30 +319,29 @@ static void speed_test(void) {
     free(text);
     free(w);
     free(r);
-    m5_pocket_bridge_set_text("sdTestText",
-                              "SD test failed: cannot create worker task.");
-    m5_pocket_bridge_post_event("sdTest", 0);
+    pocket_bridge_set_text("sdTestText",
+                           "SD test failed: cannot create worker task.");
+    pocket_bridge_post_event("sdTest", 0);
     return;
   }
   if (!ready()) {
-    m5_pocket_bridge_set_text(
+    pocket_bridge_set_text(
         "sdTestText",
         "SD is not ready. Check L3B, card detect and mount state.");
   } else {
-    m5_pocket_bridge_set_text("sdTestText",
-                              "SD speed test\n1/3 Write 512 KB...");
+    pocket_bridge_set_text("sdTestText", "SD speed test\n1/3 Write 512 KB...");
     uint32_t checksum = 0;
     bool written = false;
     test_write(w, 256, &checksum, &written);
     publish_status();
     snprintf(text, 1024, "SD speed test\n[Write]\n%s\n\n2/3 Read...", w);
-    m5_pocket_bridge_set_text("sdTestText", text);
+    pocket_bridge_set_text("sdTestText", text);
     test_read(r, 256, written, checksum);
     publish_status();
     snprintf(text, 1024,
              "SD speed test\n[Write]\n%s\n\n[Read]\n%s\n\n3/3 Cleanup...", w,
              r);
-    m5_pocket_bridge_set_text("sdTestText", text);
+    pocket_bridge_set_text("sdTestText", text);
     const bool removed = remove(TEST_FILE) == 0;
     publish_status();
     snprintf(text, 1024,
@@ -350,9 +349,9 @@ static void speed_test(void) {
              w, r,
              removed ? "Deleted " TEST_FILE
                      : "Delete skipped/failed: " TEST_FILE " not found");
-    m5_pocket_bridge_set_text("sdTestText", text);
+    pocket_bridge_set_text("sdTestText", text);
   }
-  m5_pocket_bridge_post_event("sdTest", 1);
+  pocket_bridge_post_event("sdTest", 1);
   free(text);
   free(w);
   free(r);
@@ -412,7 +411,7 @@ static void storage_task(void *arg) {
   }
 }
 
-bool storage_svc_request(const m5_pocket_request *request) {
+bool storage_svc_request(const pocket_app_request *request) {
   cmd_t cmd = {0};
   if (svc_is(request, "sdList")) {
     cmd.kind = CMD_LIST;
@@ -424,9 +423,9 @@ bool storage_svc_request(const m5_pocket_request *request) {
   }
   if (!s_queue || xQueueSend(s_queue, &cmd, 0) != pdTRUE) {
     if (cmd.kind == CMD_TEST) {
-      m5_pocket_bridge_set_text("sdTestText",
-                                "SD test failed: cannot create worker task.");
-      m5_pocket_bridge_post_event("sdTest", 0);
+      pocket_bridge_set_text("sdTestText",
+                             "SD test failed: cannot create worker task.");
+      pocket_bridge_post_event("sdTest", 0);
     }
   }
   return true;
@@ -453,8 +452,8 @@ void storage_svc_sleep(void) {
 }
 
 void storage_svc_start(void) {
-  m5_pocket_bridge_set_bool("sdReady", false);
-  m5_pocket_bridge_set_text("sdStatus", "SD: Not Ready");
+  pocket_bridge_set_bool("sdReady", false);
+  pocket_bridge_set_text("sdStatus", "SD: Not Ready");
   s_queue = xQueueCreate(4, sizeof(cmd_t));
   s_card_lock = xSemaphoreCreateMutex();
   if (!s_queue || !s_card_lock ||

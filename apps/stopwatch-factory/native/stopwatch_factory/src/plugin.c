@@ -6,7 +6,7 @@ void stopwatch_factory_plugin_init(void) {
   ESP_ERROR_CHECK(stopwatch_services_start());
 }
 
-void stopwatch_factory_plugin_on_app_start(m5_pocket_app *app) {
+void stopwatch_factory_plugin_on_app_start(pocket_app *app) {
   stopwatch_services_set_app(app);
 }
 
@@ -16,7 +16,7 @@ void stopwatch_factory_plugin_before_frame(void *context) {
 }
 
 void stopwatch_factory_plugin_on_request(void *context,
-                                         const m5_pocket_request *request) {
+                                         const pocket_app_request *request) {
   (void)context;
   stopwatch_services_request(request);
 }

@@ -1,7 +1,7 @@
-# Application host (`@pocketjs/targets` / `m5_pocket_app`)
+# Application host (`@pocketjs/targets` / `pocket_app`)
 
-**Board BSPs, the dual-mode ESP-IDF host (`m5_pocket_app`), the AOT Rust host
-crates (`m5_pocket_aot`, `m5_pocket_aot_build`), and the JS device bridge live
+**Board BSPs, the dual-mode ESP-IDF host (`pocket_app`), the AOT Rust host
+crates (`pocket_app_aot`, `pocket_app_aot_build`), and the JS device bridge live
 in [`@pocketjs/targets`](https://github.com/pocket-nexus/pocket-targets).**
 Each application in `apps/` composes a board target from `@pocketjs/targets` in
 its `pocket.host.config.ts` and builds directly through `pocket build`.
@@ -58,7 +58,7 @@ export default defineHostConfig({
 When `bun run pocket build --config apps/<app>/pocket.host.config.ts --out <dir>`
 runs, `@pocketjs/targets` performs the following staging steps under `<dir>`:
 
-1. Resolves the native module DAG (`m5_pocket_app`, board BSP + host, reusable
+1. Resolves the native module DAG (`pocket_app`, board BSP + host, reusable
    peripheral modules, and any app-local `apps/<app>/native/*` plugin).
 2. Generates `<dir>/idf-project/autolink.cmake`,
    `<dir>/idf-project/sdkconfig.defaults`, `<dir>/idf-project/main/main.c`, and
@@ -82,10 +82,10 @@ Board modules and app-local plugins exchange values with `apps/<app>/device.ts`
 by field name:
 
 - **Board -> app**: C code publishes values with
-  `m5_pocket_bridge_set_number`, `m5_pocket_bridge_set_text`,
-  `m5_pocket_bridge_set_array`, and `m5_pocket_bridge_emit_event`
-  (`m5_pocket/bridge.h`). In JS mode, `apps/<app>/main.tsx` calls
-  `connectDevice(host)` from `@pocketjs/targets/bridge` to drain `globalThis.m5`
+  `pocket_bridge_set_number`, `pocket_bridge_set_text`,
+  `pocket_bridge_set_array`, and `pocket_bridge_post_event`
+  (`pocket_app/bridge.h`). In JS mode, `apps/<app>/main.tsx` calls
+  `connectDevice(host)` from `@pocketjs/targets/bridge` to drain `globalThis.pocketDevice`
   each frame. In AOT mode, the generated AOT crate writes directly into the
   compiled `AppModel` fields between frames.
 - **App -> board**: TypeScript code queues command strings via
@@ -93,7 +93,7 @@ by field name:
   dispatch each request through `pocket_modules_on_request()` to composed
   module `onRequest` hooks.
 - **Dynamic textures**: C plugins upload RGB565 (`POCKET_TEX_FORMAT_BGR565`,
-  red in bits 0–4) bitmaps via `m5_pocket_app_set_texture` and bind them to an
+  red in bits 0–4) bitmaps via `pocket_app_set_texture` and bind them to an
   image name declared in the app.
 
 ## Static images (`images.json`)
@@ -110,10 +110,10 @@ Each entry selects `"format": "rgb565" | "rgba4" | "rgba8" | "indexed8"`
 
 ## Frame profiler
 
-Enabling `CONFIG_M5_POCKET_APP_PROFILE=y` (via `.compose({ sdkconfig: ["CONFIG_M5_POCKET_APP_PROFILE=y"] })`)
+Enabling `CONFIG_POCKET_APP_PROFILE=y` (via `.compose({ sdkconfig: ["CONFIG_POCKET_APP_PROFILE=y"] })`)
 times every tick stage on the app task (`hook`, `pre`, `input`, `bridge`,
 `translate`, `appin`, `model`, `view`, `reqs`, `draw`, `damage`, `raster`,
-`flush`, `wait`, `post`) and logs periodic summaries from a core-0 task (`m5_prof`).
+`flush`, `wait`, `post`) and logs periodic summaries from a core-0 task (`pocket_prof`).
 The profiler also accepts scripted touch/button/PC-sample commands over USB
 Serial/JTAG.
 

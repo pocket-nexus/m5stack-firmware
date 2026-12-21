@@ -2,7 +2,7 @@ idf_component_register(
     SRCS "src/services.c" "src/spectrum.c" "src/badge.c" "src/plugin.c"
     INCLUDE_DIRS "include"
     PRIV_INCLUDE_DIRS "src"
-    REQUIRES m5_bsp_stopwatch m5_pocket_app
+    REQUIRES m5_bsp_stopwatch pocket_app
     PRIV_REQUIRES
         nvs_flash
         esp_timer
@@ -22,6 +22,6 @@ idf_component_register(
     REQUIRED_IDF_TARGETS esp32s3
 )
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wall -Wextra -Werror)
-if(COMMAND m5_strict_warnings)
-    m5_strict_warnings(${COMPONENT_LIB})
+if(COMMAND pocket_strict_warnings)
+    pocket_strict_warnings(${COMPONENT_LIB})
 endif()

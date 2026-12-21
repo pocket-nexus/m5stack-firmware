@@ -128,13 +128,13 @@ static void set_system_clock(const struct tm *local) {
 /* The values before rtcReady, so the application never sees a ready flag
  * with stale fields. */
 static void publish(bool ready, const struct tm *t) {
-  m5_pocket_bridge_set_number("rtcYear", t->tm_year + 1900);
-  m5_pocket_bridge_set_number("rtcMonth", t->tm_mon + 1);
-  m5_pocket_bridge_set_number("rtcDay", t->tm_mday);
-  m5_pocket_bridge_set_number("rtcHour", t->tm_hour);
-  m5_pocket_bridge_set_number("rtcMinute", t->tm_min);
-  m5_pocket_bridge_set_number("rtcSecond", t->tm_sec);
-  m5_pocket_bridge_set_bool("rtcReady", ready);
+  pocket_bridge_set_number("rtcYear", t->tm_year + 1900);
+  pocket_bridge_set_number("rtcMonth", t->tm_mon + 1);
+  pocket_bridge_set_number("rtcDay", t->tm_mday);
+  pocket_bridge_set_number("rtcHour", t->tm_hour);
+  pocket_bridge_set_number("rtcMinute", t->tm_min);
+  pocket_bridge_set_number("rtcSecond", t->tm_sec);
+  pocket_bridge_set_bool("rtcReady", ready);
 }
 
 /* refresh_rtc_time with ensure_rtc_ready's retry. */
@@ -224,7 +224,7 @@ void rtc_svc_start(void) {
 
 void rtc_svc_frame(void) {}
 
-bool rtc_svc_request(const m5_pocket_request *request) {
+bool rtc_svc_request(const pocket_app_request *request) {
   if (svc_is(request, "timerPage")) {
     const bool open = svc_arg(request, 0) != 0;
     net_svc_timer_page(open);

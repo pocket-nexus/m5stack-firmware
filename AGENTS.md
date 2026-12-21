@@ -9,7 +9,7 @@ Architecture and implementation notes belong in `docs/`, not here.
   demo recreations for Tab5, StopWatch, CoreP4X and AtomS3/AtomS3R, plus the
   StickS3 hardware demos (`apps/sticks3-demos`). There is no launcher of
   installable packages, no Applet packaging and no pocket-shell integration.
-- Board BSPs, the shared ESP-IDF host (`m5_pocket_app`, `m5_pocket_aot`),
+- Board BSPs, the shared ESP-IDF host (`pocket_app`, `pocket_app_aot`),
   board host contracts and reusable peripheral modules live upstream in
   `@pocketjs/targets` (`https://github.com/pocket-nexus/pocket-targets`),
   pinned in `package.json`.
@@ -72,7 +72,7 @@ Architecture and implementation notes belong in `docs/`, not here.
 - `third_party/pocketjs` is a pinned submodule. Do not edit files in it from
   this repository; land changes upstream, then bump the submodule. Build output
   written inside the submodule is ignored and excluded from commits.
-- Changes to board BSPs, `m5_pocket_app`, `m5_pocket_aot` or shared peripheral
+- Changes to board BSPs, `pocket_app`, `pocket_app_aot` or shared peripheral
   modules land in `pocket-nexus/pocket-targets`; bump `@pocketjs/targets` in
   `package.json` and `bun.lock` afterward.
 - ESP-IDF registry dependencies for app-local plugins are declared with exact
@@ -93,8 +93,8 @@ Architecture and implementation notes belong in `docs/`, not here.
 
 ## C code (app-local plugins)
 
-- Every app-local ESP-IDF component calls `m5_strict_warnings(${COMPONENT_LIB})`
-  from `m5_pocket_app` so `-Wunused-parameter`, `-Wsign-compare`,
+- Every app-local ESP-IDF component calls `pocket_strict_warnings(${COMPONENT_LIB})`
+  from `pocket_app` so `-Wunused-parameter`, `-Wsign-compare`,
   `-Wenum-conversion` and `-Werror=extra` are enforced. Fix warnings; do not
   silence them with pragmas or casts that hide a defect.
 - Public plugin headers live under `include/`; private headers stay in `src/`.

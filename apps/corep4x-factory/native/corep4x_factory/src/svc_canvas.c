@@ -183,8 +183,8 @@ static void reset(void) {
 }
 
 static void publish_counts(void) {
-  m5_pocket_bridge_set_number("touchVisited", s_visited_count);
-  m5_pocket_bridge_set_bool("touchPillDark", pill_dark());
+  pocket_bridge_set_number("touchVisited", s_visited_count);
+  pocket_bridge_set_bool("touchPillDark", pill_dark());
 }
 
 /* canvas_touch_poll_cb: each contact continues the stroke of the nearest
@@ -285,7 +285,7 @@ static void publish_status(void) {
              (unsigned)(info.firmware & 0xFFFF), (unsigned long)info.firmware,
              info.width, info.height);
   }
-  m5_pocket_bridge_set_text("touchStatus", text);
+  pocket_bridge_set_text("touchStatus", text);
 }
 
 static void open_canvas(void) {
@@ -309,16 +309,16 @@ static void close_canvas(void) {
   s_open = false;
   s_paused = false;
   memset(s_pointers, 0, sizeof(s_pointers));
-  m5_pocket_app *app = svc_app();
+  pocket_app *app = svc_app();
   if (app) {
-    m5_pocket_app_set_texture(app, TEXTURE, NULL, SIDE, SIDE, SIDE * 2, NULL);
+    pocket_app_set_texture(app, TEXTURE, NULL, SIDE, SIDE, SIDE * 2, NULL);
   }
-  m5_pocket_bridge_set_number("touchTexture", -1);
+  pocket_bridge_set_number("touchTexture", -1);
   heap_caps_free(s_pixels);
   s_pixels = NULL;
 }
 
-bool canvas_svc_request(const m5_pocket_request *request) {
+bool canvas_svc_request(const pocket_app_request *request) {
   if (svc_is(request, "touchCanvas")) {
     if (svc_arg(request, 0)) {
       open_canvas();
@@ -337,7 +337,7 @@ bool canvas_svc_request(const m5_pocket_request *request) {
   } else if (svc_is(request, "touchIndicator")) {
     const bool on = svc_arg(request, 0) != 0;
     svc_pref_set("touch_ind", on);
-    m5_pocket_bridge_set_bool("touchIndicator", on);
+    pocket_bridge_set_bool("touchIndicator", on);
   } else {
     return false;
   }
@@ -355,7 +355,7 @@ void canvas_svc_frame(void) {
 }
 
 void canvas_svc_start(void) {
-  m5_pocket_bridge_set_bool("touchIndicator", svc_pref_get("touch_ind", false));
-  m5_pocket_bridge_set_number("touchVisited", 0);
-  m5_pocket_bridge_set_bool("touchPillDark", false);
+  pocket_bridge_set_bool("touchIndicator", svc_pref_get("touch_ind", false));
+  pocket_bridge_set_number("touchVisited", 0);
+  pocket_bridge_set_bool("touchPillDark", false);
 }

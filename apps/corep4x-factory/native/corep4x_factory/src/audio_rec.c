@@ -28,7 +28,7 @@
 #include "esp_spiffs.h"
 #include "freertos/semphr.h"
 #include "m5_corep4x/audio.h"
-#include "m5_pocket/bridge.h"
+#include "pocket_app/bridge.h"
 #include "svc.h"
 #include <stdio.h>
 #include <string.h>
@@ -144,7 +144,7 @@ static void create_locks(void) {
 static void publish_flag(const char *name, int value, int *last) {
   if (value != *last) {
     *last = value;
-    m5_pocket_bridge_set_number(name, value);
+    pocket_bridge_set_number(name, value);
   }
 }
 
@@ -875,7 +875,7 @@ static void publish_db(int ch, const char *text) {
                                                         "recDb2"};
   if (strcmp(s_ui->db[ch], text) != 0) {
     strcpy(s_ui->db[ch], text);
-    m5_pocket_bridge_set_text(names[ch], text);
+    pocket_bridge_set_text(names[ch], text);
   }
 }
 

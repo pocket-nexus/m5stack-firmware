@@ -19,11 +19,11 @@ import { encodePng } from "./png.ts";
 (globalThis as { __POCKET_TICK_HZ__?: number }).__POCKET_TICK_HZ__ = 60;
 const { bootBundle } = await import("../../../third_party/pocketjs/programs/sim/sim.ts");
 
-// A stand-in for the C host's globalThis.m5
-// (platforms/esp-idf/m5_pocket_app/js/m5-bridge.ts): the board publishes the
-// contact as pointerX, pointerY and pointerDown every frame.
+// A stand-in for the C host's globalThis.pocketDevice (@pocketjs/targets
+// kits/esp-idf/components/pocket_app/js/device-bridge.ts): the board publishes
+// the contact as pointerX, pointerY and pointerDown every frame.
 const numbers = new Map<string, number>();
-(globalThis as Record<string, unknown>).m5 = {
+(globalThis as Record<string, unknown>).pocketDevice = {
   mode: "js",
   sync(number: (name: string, value: number) => void): number {
     const calls = numbers.size;

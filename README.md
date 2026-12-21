@@ -112,7 +112,7 @@ PocketJS Rust core and use the same `@pocketjs/targets` board BSPs.
 | --- | --- | --- |
 | What the firmware contains | A bundle (`.pkb`: JavaScript and an asset pack) and the QuickJS engine | Rust code that MicroTS generated from the views and models; no JavaScript engine, no bundle |
 | How the application runs | QuickJS interprets the bundle; the PocketJS core lays out and draws | The compiled application calls the PocketJS core directly |
-| Board values and requests (`device.ts`) | `main.tsx` connects `globalThis.m5` via `@pocketjs/targets/bridge` | The generated AOT workspace writes the `device.ts` fields through generated accessors |
+| Board values and requests (`device.ts`) | `main.tsx` connects `globalThis.pocketDevice` via `@pocketjs/targets/bridge` | The generated AOT workspace writes the `device.ts` fields through generated accessors |
 | Touch | The framework's tap recognizer | The host turns a contact into a press of the focusable view under it; no gesture or scroll events |
 | Images | In the bundle's asset pack | Baked into flash; decoded on first draw (`"in-place"`) or copied to the heap at start (`"preload"`) |
 | Memory | QuickJS heap, from PSRAM on the boards that have it (StickS3 4 MiB, StopWatch 6 MiB, CoreP4X 16 MiB, Tab5 24 MiB limits) | No QuickJS heap; runs without PSRAM |
@@ -234,7 +234,7 @@ bun tools/screenshots.ts                         # all boards, or: tab5 stopwatc
 The tool compiles each application into `.pocket-build/screenshots/`, drives
 a scripted tour and writes `docs/images/<board>-<screen>.png`. Without a
 board each application simulates its device values; a stand-in for the
-host's `globalThis.m5` delivers the key and sensor values the tour sets.
+host's `globalThis.pocketDevice` delivers the key and sensor values the tour sets.
 
 ## How it works
 
@@ -245,7 +245,7 @@ apps/<app>/                    TSX views, TS models, device.ts, fonts, images
         │
         ▼  bun run pocket build
 @pocketjs/targets              stages ESP-IDF project, autolink hooks, AOT workspace
-  ├─ kits/esp-idf/             m5_pocket_app (JS/AOT host), m5_pocket_aot, esptool flasher
+  ├─ kits/esp-idf/             pocket_app (JS/AOT host), pocket_app_aot, esptool flasher
   └─ targets/m5stack-<board>/  board BSP (m5_bsp_<board>), host main, peripherals, sdkconfig, partitions
         │
         ▼
@@ -254,12 +254,12 @@ third_party/pocketjs/          compiler, MicroTS, Rust UI core, ESP-IDF display/
 
 - **Board targets (`@pocketjs/targets`)** package each board's BSP, display and
   input bring-up, `sdkconfig.defaults`, partition table, reusable peripheral
-  modules and the shared `m5_pocket_app` / `m5_pocket_aot` host.
+  modules and the shared `pocket_app` / `pocket_app_aot` host.
 - **Applications (`apps/`)** own the TSX/TS UI, fonts, artwork and any
   product-specific native service plugin (`apps/<app>/native/`). StickS3 and
   AtomS3 have zero local C or Rust code.
 - **The device bridge** carries values by name: native modules publish values
-  via `m5_pocket_bridge_set_*` and the application reads matching `device.ts`
+  via `pocket_bridge_set_*` and the application reads matching `device.ts`
   fields; application `device.request("...")` strings dispatch back to composed
   native `onRequest` hooks.
 

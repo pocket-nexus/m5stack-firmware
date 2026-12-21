@@ -273,7 +273,7 @@ from flash.
   builds in JS (`POCKET_MODE=js`) and AOT (`POCKET_MODE=aot`) modes.
 - JS bundle 1,405,720 bytes (pak 943,344, script 460,835).
 - Headless runs of the JS bundle in the PocketJS wasm core at 135 × 240 with
-  a stand-in `globalThis.m5` (keys with press timestamps, IMU, microphone
+  a stand-in `globalThis.pocketDevice` (keys with press timestamps, IMU, microphone
   levels, battery, power key): screenshots of the home carousel (all cards,
   wrap, charging, low battery) and of every demo. A pixel-reading autopilot
   tilts the ball through maze levels 1 to 3 (cleared in 9.3, 10.8 and 9.0 s of

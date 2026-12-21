@@ -29,7 +29,7 @@
 #include "freertos/task.h"
 #include "jpeg_decoder.h"
 #include "lwip/sockets.h"
-#include "m5_pocket/bridge.h"
+#include "pocket_app/bridge.h"
 #include <ctype.h>
 #include <errno.h>
 #include <inttypes.h>
@@ -304,8 +304,8 @@ static void changed_locked(bool persist) {
     slots[slot] = is_slot_available(slot) ? 1.0f : 0.0f;
   }
   s_active = resolve_active_locked(persist);
-  m5_pocket_bridge_set_array("badgeSlots", slots, SLOT_COUNT);
-  m5_pocket_bridge_set_number("badgeActive", s_active);
+  pocket_bridge_set_array("badgeSlots", slots, SLOT_COUNT);
+  pocket_bridge_set_number("badgeActive", s_active);
   mark_dirty();
 }
 
@@ -429,7 +429,7 @@ static bool save_upload_locked(unsigned long slot, const char *file_name,
 
 static void log_message(const char *message) {
   ESP_LOGI(TAG, "%s", message);
-  m5_pocket_bridge_set_text("apMessage", message);
+  pocket_bridge_set_text("apMessage", message);
 }
 
 /* ---- Captive DNS: every query gets the A record 192.168.4.1 ---- */
@@ -677,7 +677,7 @@ static void close_task(void *arg) {
   /* Let the "closing" response leave before the server stops. */
   vTaskDelay(pdMS_TO_TICKS(200));
   stop_session();
-  m5_pocket_bridge_post_event("badgeClosed", 1);
+  pocket_bridge_post_event("badgeClosed", 1);
   s_closing = false;
   vTaskDelete(NULL);
 }
@@ -934,7 +934,7 @@ static void stop_session(void) {
   if (was_editing) {
     ESP_LOGI(TAG, "Exited edit mode");
   }
-  m5_pocket_bridge_set_text("apMessage", "");
+  pocket_bridge_set_text("apMessage", "");
   /* The factory reloads the badge after edit mode (Hal::loadBadgeImage). */
   lock();
   changed_locked(true);
@@ -1011,8 +1011,8 @@ esp_err_t stopwatch_badge_init(void) {
   lock();
   changed_locked(true);
   unlock();
-  m5_pocket_bridge_set_text("apSsid", s_ssid);
-  m5_pocket_bridge_set_text("apMessage", "");
+  pocket_bridge_set_text("apSsid", s_ssid);
+  pocket_bridge_set_text("apMessage", "");
   return err;
 }
 

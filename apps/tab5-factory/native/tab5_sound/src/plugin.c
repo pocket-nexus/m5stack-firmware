@@ -11,12 +11,12 @@
 
 static const char *TAG = "tab5_sound_plugin";
 
-static bool named(const m5_pocket_request *request, const char *name) {
+static bool named(const pocket_app_request *request, const char *name) {
   return request->name_length == strlen(name) &&
          memcmp(request->name, name, request->name_length) == 0;
 }
 
-static int arg(const m5_pocket_request *request, size_t index) {
+static int arg(const pocket_app_request *request, size_t index) {
   return index < request->argc ? (int)request->args[index] : 0;
 }
 
@@ -28,17 +28,17 @@ void tab5_sound_plugin_init(void) {
 
 void tab5_sound_plugin_before_frame(void *context) {
   (void)context;
-  m5_pocket_bridge_set_number("recordTestState", tab5_sound_record_state());
-  m5_pocket_bridge_set_bool("musicPlaying", tab5_sound_music_playing());
+  pocket_bridge_set_number("recordTestState", tab5_sound_record_state());
+  pocket_bridge_set_bool("musicPlaying", tab5_sound_music_playing());
   float left[TAB5_SOUND_COLUMNS], right[TAB5_SOUND_COLUMNS];
   if (tab5_sound_columns(left, right)) {
-    m5_pocket_bridge_set_array("captureLeft", left, TAB5_SOUND_COLUMNS);
-    m5_pocket_bridge_set_array("captureRight", right, TAB5_SOUND_COLUMNS);
+    pocket_bridge_set_array("captureLeft", left, TAB5_SOUND_COLUMNS);
+    pocket_bridge_set_array("captureRight", right, TAB5_SOUND_COLUMNS);
   }
 }
 
 void tab5_sound_plugin_on_request(void *context,
-                                  const m5_pocket_request *request) {
+                                  const pocket_app_request *request) {
   (void)context;
   if (named(request, "volume")) {
     tab5_sound_set_volume(arg(request, 0));
