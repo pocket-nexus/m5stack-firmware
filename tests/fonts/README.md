@@ -42,7 +42,7 @@ extensions, `..` segments); its own tests cover those errors.
 
 ## Results
 
-Bun 1.4.2, PocketJS `046a8999`, macOS arm64: `all checks passed` (52 checks,
+Bun 1.4.2, PocketJS `397d9577`, macOS arm64: `all checks passed` (52 checks,
 about 11 s).
 
 These are host-side checks, not device validation.

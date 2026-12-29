@@ -2,7 +2,7 @@
 
 ```text
 m5stack-firmware/
-├─ third_party/pocketjs/          PocketJS checkout pinned to 046a8999 (submodule)
+├─ third_party/pocketjs/          PocketJS checkout pinned to 397d9577 (submodule)
 ├─ apps/
 │  ├─ tab5-factory/               Tab5 factory demo (TSX/TS, fonts, images)
 │  │  ├─ pocket.host.config.ts    composes @pocketjs/targets/m5stack-tab5 + tab5_sound

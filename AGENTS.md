@@ -13,8 +13,8 @@ Architecture and implementation notes belong in `docs/`, not here.
   board host contracts and reusable peripheral modules live upstream in
   `@pocketjs/targets` (`https://github.com/pocket-nexus/pocket-targets`),
   pinned in `package.json`.
-- PocketJS is `third_party/pocketjs`, pinned to `046a8999` or later (external
-  host target support).
+- PocketJS is `third_party/pocketjs`, pinned to `397d9577` or later (the
+  `Gray8Class` render target of the PaperMono).
 - Every application except AtomS3 builds in two modes controlled by
   `POCKET_MODE` (`js` default, `aot` for MicroTS AOT). Application sources stay
   inside the MicroTS admission subset (`site/content/docs/microts-solid.md` in

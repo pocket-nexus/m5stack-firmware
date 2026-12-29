@@ -122,7 +122,7 @@ PocketJS Rust core and use the same `@pocketjs/targets` board BSPs.
 **Source rules.** The application sources stay inside the MicroTS admission
 subset so both modes build: models are TypeScript state modules with typed
 top-level fields and synchronous functions, and views are Solid TSX within the
-[MicroTS Solid subset](https://github.com/pocket-nexus/pocketjs/blob/046a8999/site/content/docs/microts-solid.md).
+[MicroTS Solid subset](https://github.com/pocket-nexus/pocketjs/blob/397d9577/site/content/docs/microts-solid.md).
 Gestures such as drags and swipes are model code that reads the `pointerX`,
 `pointerY` and `pointerDown` fields the host publishes, so they behave the
 same in both modes. Check a change against the subset without building
@@ -273,7 +273,7 @@ tools/                    Pocket CLI launcher, formatter, screenshots, frame pro
 docs/                     reference documentation and simulator screenshots
 ```
 
-`third_party/pocketjs` is pinned to commit `046a8999` of
+`third_party/pocketjs` is pinned to commit `397d9577` of
 [pocket-nexus/pocketjs](https://github.com/pocket-nexus/pocketjs). Board BSPs
 and host runtime packages are installed from
 [pocket-nexus/pocket-targets](https://github.com/pocket-nexus/pocket-targets)
