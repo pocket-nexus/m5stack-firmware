@@ -55,11 +55,6 @@ export let wifiScans: i32 = 0;
 export let wifiNames: string = "";
 export let wifiRssi: i32[] = [];
 
-/** Power comes in through USB or the 5 V port. The target's
- * `battery_external` and `battery_charging` stay false beside a battery
- * (@pocketjs/targets c77dfd5 compares the PM1's bit field with 2). */
-export let external: boolean = false;
-
 /** 1: a card is in the TF slot, 0: none, -1: not read yet. */
 export let sdCard: i32 = -1;
 /** 1: PaperMono (NFC reader found), 0: PaperMono Lite, -1: not probed. */
@@ -71,13 +66,12 @@ export let store: i32[] = [0, 0, 0, 0, 0, 0, 0, 0];
 // Drivers of the target.
 export let battery_level: i32 = 76;
 export let battery_voltageMv: i32 = 3920;
+/** Power comes in through USB or the 5 V port. */
+export let battery_external: boolean = false;
+/** The PM1 charges a battery that is not full. */
+export let battery_charging: boolean = false;
 /** Front light, percent. The driver keeps it in NVS. */
 export let backlight_level: i32 = 0;
-
-/** The PM1 charges a battery that is not full. */
-export function charging(): boolean {
-  return external && battery_level < 100;
-}
 
 /** Without a board: advances the clock by one frame. */
 export function advance(ms: f64): void {
@@ -224,9 +218,6 @@ export function hostNumber(name: string, value: f64): void {
     case "wifiScans":
       wifiScans = i32(value);
       break;
-    case "external":
-      external = value !== 0.0;
-      break;
     case "sdCard":
       sdCard = i32(value);
       break;
@@ -238,6 +229,12 @@ export function hostNumber(name: string, value: f64): void {
       break;
     case "battery_voltageMv":
       battery_voltageMv = i32(value);
+      break;
+    case "battery_external":
+      battery_external = value !== 0.0;
+      break;
+    case "battery_charging":
+      battery_charging = value !== 0.0;
       break;
     case "backlight_level":
       backlight_level = i32(value);

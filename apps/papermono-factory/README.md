@@ -208,17 +208,14 @@ Fields the plugin publishes:
 | `accelX`, `accelY`, `accelZ` | number | BMI270 in g, every 20 ms while requested: +X right edge, +Y top edge, +Z out of the screen |
 | `micOn`, `micDb` | bool, number | Capture running; level of the last 512 samples at 16 kHz, dBFS |
 | `wifiScans`, `wifiNames`, `wifiRssi` | number, text, array | Finished scans; names separated by line feeds; dBm |
-| `external` | bool | Power comes in through USB or the 5 V port (PM1 register 0x04, bits 0 and 1), every second |
 | `sdCard` | number | 1: a card is in the slot, 0: none (detect switch, every second) |
 | `variant` | number | 1: NFC reader found, 0: not found |
 | `store` | array | Stored values, below, at boot |
 
-The target's drivers publish `battery_level`, `battery_voltageMv` and
-`backlight_level`; its host publishes `pointerX`, `pointerY` and `pointerDown`.
-The application does not use the driver's `battery_external` and
-`battery_charging`: PM1 register 0x04 has one bit per supply and reads 5 with
-USB and a battery, but the BSP in `@pocketjs/targets` `c77dfd5` takes values
-below 2 as external power, so both stay false beside a battery.
+The target's drivers publish `battery_level`, `battery_voltageMv`,
+`battery_external` (power comes in through USB or the 5 V port) and
+`battery_charging` every 2 s, and `backlight_level`; its host publishes
+`pointerX`, `pointerY` and `pointerDown`.
 
 | Request | Handled by | Action |
 | --- | --- | --- |
@@ -318,8 +315,8 @@ pins in `expander.c` come from
 ## Validation
 
 - `bun run pocket build --config apps/papermono-factory/pocket.host.config.ts`
-  with ESP-IDF 6.2: JS and AOT mode build. The application takes 5,643,568 bytes
-  (JS) and 4,576,656 bytes (AOT) of the 12 MB partition.
+  with ESP-IDF 6.2: JS and AOT mode build. The application takes 5,643,552 bytes
+  (JS) and 4,577,152 bytes (AOT) of the 12 MB partition.
 - Headless runs of the JS bundle in the PocketJS wasm core with a stand-in
   `globalThis.pocketDevice`: page order by keys, footer, swipe and contents;
   the requests of every page as it opens and closes; clock setting across a
@@ -339,6 +336,10 @@ pins in `expander.c` come from
   times in a row, each time awake for 2.5 s with the new minute read.
 - A user of that C153 checked the AOT build by hand: tilt in the labyrinth and
   the hourglass, the LED colors, touch, the keys and the motion on the panel.
+- These device runs used builds in which the plugin read the supply bits. The
+  application now takes `battery_external` and `battery_charging` from the
+  target's driver. That build has not run on a board; the headless runs cover
+  sleep on battery, staying awake on USB and USB plugged in during sleep.
 
 ### Measured
 

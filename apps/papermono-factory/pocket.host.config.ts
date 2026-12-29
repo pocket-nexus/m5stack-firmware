@@ -48,7 +48,6 @@ const papermonoFactory = defineNativeModule({
       "wifiScans",
       "wifiNames",
       "wifiRssi",
-      "external",
       "sdCard",
       "variant",
       "store",
