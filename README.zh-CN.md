@@ -57,7 +57,7 @@ IMU。使用 ST7735S 屏幕的 AtomS3R 不在支持范围内。
 [M5AtomS3-UserDemo](https://github.com/m5stack/M5AtomS3-UserDemo)。每个应用的
 README 列出了它复刻的出厂界面，以及与出厂固件的全部已知差异。PaperMono 应用不复刻
 [M5PaperMono-UserDemo](https://github.com/m5stack/M5PaperMono-UserDemo) 的界面，
-其 README 对照列出了两者各有的功能；它尚未在真机上运行过。
+其 README 对照列出了两者各有的功能；建议使用 AOT 镜像。
 
 ## 应用截图
 
@@ -283,7 +283,8 @@ docs/                     参考文档与模拟器截图
   建议使用。
 - CoreP4X：不驱动 Wi-Fi（可选的 ESP32-C6 模块，窗口中会说明）和 USB host（USB
   窗口会提示）。
-- PaperMono：没有 NFC 扫描、LoRa、TF 卡文件浏览和 NTP；尚未在真机上运行过。
+- PaperMono：没有 NFC 扫描、LoRa、TF 卡文件浏览和 NTP。JS 镜像的动态页面只有每秒几帧，
+  建议使用 AOT 镜像。
 - PocketJS 只在一组固定字号（10 到 54 px）上烘焙字体，因此出厂固件中其他字号的
   文字改用最接近的字号，或用出厂固件的字形位图绘制（[docs/FONTS.md](docs/FONTS.md)）。
 

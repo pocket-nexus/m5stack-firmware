@@ -20,6 +20,10 @@
 static const char *TAG = "papermono_ioe";
 
 #define PM1_ADDRESS 0x6e
+/* One bit per valid supply; the battery's, bit 2, is set beside USB as well. */
+#define PM1_PWR_SRC 0x04
+#define PM1_SRC_USB 0x01
+#define PM1_SRC_5V_PORT 0x02
 #define PM1_PWR_CFG 0x06
 #define PM1_LED_EN 0x10 /* the red LED */
 #define PM1_GPIO_DRV 0x13
@@ -140,6 +144,13 @@ esp_err_t expander_led(uint8_t red, uint8_t green, uint8_t blue) {
       "LED");
   ESP_RETURN_ON_ERROR(ioe1_write(IOE1_PWM_GREEN, led_duty(green)), TAG, "LED");
   return ioe1_write(IOE1_PWM_BLUE, led_duty(blue));
+}
+
+int expander_external(void) {
+  uint8_t source;
+  if (read_bytes(s_pm1, PM1_PWR_SRC, &source, 1) != ESP_OK)
+    return -1;
+  return (source & (PM1_SRC_USB | PM1_SRC_5V_PORT)) != 0 ? 1 : 0;
 }
 
 int expander_card(void) {

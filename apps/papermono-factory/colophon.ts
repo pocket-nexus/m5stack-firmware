@@ -135,7 +135,7 @@ export function facts(): Fact[] {
   push(out, { id: 2, name: "Chip", value: "ESP32-S3R8, 16 MB flash" });
   push(out, { id: 3, name: "Panel", value: "480 × 800, 16 grays" });
   const volts = `${idiv(device.battery_voltageMv, 1000)}.${clock.two(idiv(device.battery_voltageMv % 1000, 10))} V`;
-  const source = device.battery_charging ? ", charging" : device.battery_external ? ", on USB" : "";
+  const source = device.charging() ? ", charging" : device.external ? ", on USB" : "";
   push(out, { id: 4, name: "Battery", value: device.battery_level < 0 ? "not found" : `${device.battery_level}%, ${volts}${source}` });
   push(out, { id: 5, name: "Clock", value: device.rtcOk ? `${device.year}-${clock.two(device.month)}-${clock.two(device.day)} ${clock.two(device.hour)}:${clock.two(device.minute)}:${clock.two(device.second)}` : "not set" });
   push(out, { id: 6, name: "Motion", value: device.imuOk ? `${signed(device.accelX)} ${signed(device.accelY)} ${signed(device.accelZ)} g` : "not found" });
