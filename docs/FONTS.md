@@ -123,8 +123,8 @@ A font slot is a (px, weight, family) triple. `MAX_FONT_SLOTS` is 64:
 | Slots | Bound by |
 | --- | --- |
 | 0–20 | the built-in ramp below, pinned in `framework/compiler/tailwind.ts` |
-| 21, 22 | PocketUI's run-time faces |
-| 23 | nothing |
+| 21, 22 | nothing |
+| 23 | PocketUI's optional pixel face, bold (its regular uses slot 20) |
 | 24–63 | the application, in `app.fonts.slots` ([application slots](#application-slots)) |
 
 A build bakes one atlas per slot its class strings use, plus slot 2 (16 px
@@ -166,8 +166,8 @@ fonts: {
 
 ### Limits
 
-The pinned `5b2801e8` (v0.18.0 plus pocket-nexus/pocketjs#831); the built-in
-ramp is the same as in v0.17.0.
+The pinned `397d9577` (24 commits after v0.18.0); the built-in ramp is the same
+as in v0.17.0.
 
 - **Both compiles bind application slots.** `tools/build.ts` (JS bundle) and
   `tools/aot-compile.ts` call `registerFontSlots` with `app.fonts.slots`
