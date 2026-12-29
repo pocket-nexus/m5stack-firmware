@@ -293,13 +293,11 @@ Not in the factory firmware: Pond, Labyrinth, Hourglass, Music Box, Anthology.
 
 ## Limits
 
-- Not checked on the board yet: the signs of the accelerometer's axes, the
-  polarity of the LED pins, touch, battery life, and how the motion looks on
-  the panel.
+- Battery life has not been measured.
 - The accelerometer's axes follow measurements on a C153-Lite published by
   [canardleteer/papermono-rs](https://github.com/canardleteer/papermono-rs).
-  If the ball rolls the wrong way, the signs in `imu_publish()`
-  (`native/papermono_factory/src/plugin.c`) change.
+  They are applied in `imu_publish()`
+  (`native/papermono_factory/src/plugin.c`).
 - The hourglass stops when its page is closed.
 - After a light sleep the USB console stays silent until the port is opened
   again, which resets the board. On USB the board does not sleep.
@@ -339,6 +337,8 @@ pins in `expander.c` come from
   switch, the supply bits and the Wi-Fi scan deliver values. With the supply
   reported as battery and a 6 s idle time the board slept to the minute five
   times in a row, each time awake for 2.5 s with the new minute read.
+- A user of that C153 checked the AOT build by hand: tilt in the labyrinth and
+  the hourglass, the LED colors, touch, the keys and the motion on the panel.
 
 ### Measured
 
