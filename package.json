@@ -3,7 +3,7 @@
   "version": "0.1.4",
   "private": true,
   "type": "module",
-  "description": "PocketJS firmware recreating the M5Stack factory demos of Tab5, StopWatch, StickS3 and AtomS3",
+  "description": "PocketJS firmware for the M5Stack Tab5, StopWatch, StickS3, AtomS3, CoreP4X and PaperMono",
   "license": "MIT",
   "workspaces": [
     "third_party/pocketjs"

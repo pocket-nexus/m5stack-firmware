@@ -5,9 +5,10 @@ Architecture and implementation notes belong in `docs/`, not here.
 
 ## Scope of the repository
 
-- This repository owns five M5Stack firmware applications (`apps/`): factory
-  demo recreations for Tab5, StopWatch, CoreP4X and AtomS3/AtomS3R, plus the
-  StickS3 hardware demos (`apps/sticks3-demos`). There is no launcher of
+- This repository owns six M5Stack firmware applications (`apps/`): factory
+  demo recreations for Tab5, StopWatch, CoreP4X and AtomS3/AtomS3R, the
+  StickS3 hardware demos (`apps/sticks3-demos`) and a factory firmware of its
+  own design for PaperMono (`apps/papermono-factory`). There is no launcher of
   installable packages, no Applet packaging and no pocket-shell integration.
 - Board BSPs, the shared ESP-IDF host (`pocket_app`, `pocket_app_aot`),
   board host contracts and reusable peripheral modules live upstream in
@@ -29,9 +30,9 @@ Architecture and implementation notes belong in `docs/`, not here.
   `style`, `revert`. The `commit-msg` hook runs commitlint with
   `commitlint.config.mjs`.
 - The scope names the directory the change touches: an app (`tab5-factory`,
-  `stopwatch-factory`, `sticks3-demos`, `atoms3-factory`, `corep4x-factory`),
-  `tests`, `tools`, `docs`, `ci` or `deps`. Omit the scope only for
-  repository-wide changes.
+  `stopwatch-factory`, `sticks3-demos`, `atoms3-factory`, `corep4x-factory`,
+  `papermono-factory`), `tests`, `tools`, `docs`, `ci` or `deps`. Omit the
+  scope only for repository-wide changes.
 - The header is at most 72 characters; the summary is imperative, lower case,
   without a trailing period.
 - Commit when a complete feature works and builds: one logical change per

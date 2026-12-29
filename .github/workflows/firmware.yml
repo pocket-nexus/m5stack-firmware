@@ -55,6 +55,8 @@ jobs:
           - { name: atoms3-aot, app: atoms3-factory, output: atoms3-factory, target: esp32s3, mode: aot }
           - { name: corep4x-js, app: corep4x-factory, output: corep4x-factory, target: esp32p4, mode: js }
           - { name: corep4x-aot, app: corep4x-factory, output: corep4x-factory, target: esp32p4, mode: aot }
+          - { name: papermono-js, app: papermono-factory, output: papermono-factory, target: esp32s3, mode: js }
+          - { name: papermono-aot, app: papermono-factory, output: papermono-factory, target: esp32s3, mode: aot }
     defaults:
       run:
         shell: bash

@@ -4,7 +4,7 @@
 // and the tool writes one PNG per stop. The images show layout and artwork as
 // the simulator draws them; they are not photographs of a device.
 //
-//   bun tools/screenshots.ts [tab5|stopwatch|sticks3|atoms3|corep4x]...
+//   bun tools/screenshots.ts [tab5|stopwatch|sticks3|atoms3|corep4x|papermono]...
 //
 // Needs the wasm core third_party/pocketjs/platforms/web/pocketjs.wasm
 // (`bun tools/wasm.ts` inside the submodule). Bundles are compiled with
@@ -39,18 +39,21 @@ const BTN = { LTRIGGER: 0x0100, RTRIGGER: 0x0200, CIRCLE: 0x2000, CROSS: 0x4000 
 /** Board → app values waiting for the next frame's pocketDevice.sync. */
 const numbers = new Map<string, number>();
 const arrays = new Map<string, number[]>();
+const texts = new Map<string, string>();
 (globalThis as Record<string, unknown>).pocketDevice = {
   mode: "js",
   sync(
     number: (name: string, value: number) => void,
-    _text: (name: string, value: string) => void,
+    text: (name: string, value: string) => void,
     array: (name: string, values: number[]) => void,
   ): number {
-    const calls = numbers.size + arrays.size;
+    const calls = numbers.size + arrays.size + texts.size;
     for (const [name, value] of numbers) number(name, value);
     for (const [name, values] of arrays) array(name, values);
+    for (const [name, value] of texts) text(name, value);
     numbers.clear();
     arrays.clear();
+    texts.clear();
     return calls;
   },
   request: () => true,
@@ -75,7 +78,7 @@ interface Driver {
   /** Holds a button mask for `frames` frames, then one frame at rest. */
   press(buttons: number, frames?: number): void;
   /** Sets a device.ts field for the next frame. */
-  set(name: string, value: number | number[]): void;
+  set(name: string, value: number | number[] | string): void;
   /** Writes docs/images/<board>-<name>.png. */
   shot(name: string): void;
 }
@@ -142,6 +145,7 @@ async function render(board: string, tour: Tour): Promise<void> {
     },
     set(name, value) {
       if (Array.isArray(value)) arrays.set(name, value);
+      else if (typeof value === "string") texts.set(name, value);
       else numbers.set(name, value);
     },
     shot(name) {
@@ -153,6 +157,7 @@ async function render(board: string, tour: Tour): Promise<void> {
   tour.run(driver);
   numbers.clear();
   arrays.clear();
+  texts.clear();
 }
 
 const tours: Record<string, Tour> = {
@@ -406,6 +411,116 @@ const tours: Record<string, Tour> = {
       visit("timer", 410, 245);
       visit("music", 410, 380);
       visit("ir", 295, 380);
+    },
+  },
+  papermono: {
+    app: "papermono-factory",
+    viewport: { width: 480, height: 800, rasterDensity: 1 },
+    scale: 1,
+    round: false,
+    run(t) {
+      // The pages in order; KEY2 turns to the next one. Every page reads the
+      // board's pointer fields.
+      const touch = (x: number, y: number, frames = 1) => {
+        t.set("pointerX", Math.round(x));
+        t.set("pointerY", Math.round(y));
+        t.set("pointerDown", 1);
+        t.run(frames);
+      };
+      const release = (frames = 2) => {
+        t.set("pointerDown", 0);
+        t.run(frames);
+      };
+      const tap = (x: number, y: number) => {
+        touch(x, y, 2);
+        release();
+      };
+      const next = () => {
+        t.set("key2", 1);
+        t.run(2);
+        t.set("key2", 0);
+        t.run(14);
+      };
+      const time = (hour: number, minute: number) => {
+        t.set("hour", hour);
+        t.set("minute", minute);
+        t.run(2);
+      };
+      const board = { rtcOk: 1, imuOk: 1, accelX: 0.02, accelY: 0.98, accelZ: 0.12, variant: 1, sdCard: 1 };
+      for (const [name, value] of Object.entries(board)) t.set(name, value);
+      t.run(4);
+      // The cat looks at the finger; a touch this long opens no page.
+      touch(150, 690, 20);
+      t.shot("cover");
+      release();
+      time(22, 48);
+      t.shot("cover-night");
+      time(10, 9);
+
+      next();
+      t.run(40);
+      for (let i = 0; i < 44; i++) touch(270 + 40 * Math.cos(i / 16), 520 + 30 * Math.sin(i / 16));
+      t.shot("pond");
+      release();
+
+      next();
+      tap(390, 720);
+      tap(390, 720);
+      // Follow the maze by hand is not possible here: tilt it a little.
+      t.set("accelX", -0.2);
+      t.set("accelY", 0.3);
+      t.run(60);
+      t.set("accelX", 0.3);
+      t.run(60);
+      t.shot("labyrinth");
+      t.set("accelX", 0.02);
+      t.set("accelY", 0.98);
+
+      next();
+      tap(64, 716);
+      t.run(700);
+      t.shot("hourglass");
+
+      next();
+      tap(218, 724);
+      t.run(330);
+      t.shot("music-box");
+
+      next();
+      for (let i = 0; i < 260; i++) {
+        t.set("micOn", 1);
+        t.set("micDb", -58 + 40 * Math.max(0, Math.sin(i / 17)) * Math.max(0, Math.sin(i / 61)));
+        t.run(1);
+      }
+      t.set("micDb", -20);
+      t.run(24);
+      t.shot("echo");
+      t.set("micDb", -96);
+
+      next();
+      tap(424, 218);
+      t.run(20);
+      t.shot("anthology");
+      tap(300, 400);
+      tap(300, 400);
+      t.shot("anthology-moon");
+
+      next();
+      t.set("wifiNames", ["Harbour", "tea-house", "Observatory", "Lantern 5G", "moss", "north-window", "Kiln", "Paper Lab", "reading-room"].join("\n"));
+      t.set("wifiRssi", [-41, -48, -55, -58, -63, -69, -74, -80, -88]);
+      t.set("wifiScans", 1);
+      t.run(4);
+      t.shot("night-sky");
+
+      next();
+      t.run(40);
+      t.shot("colophon");
+      tap(352, 588);
+      t.shot("set-clock");
+      tap(120, 720);
+      tap(352, 720);
+      t.run(4);
+      t.shot("good-night");
     },
   },
 };
