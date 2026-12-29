@@ -16,9 +16,6 @@ esp_err_t expander_init(void);
 esp_err_t expander_mic_power(bool on);
 /* Red is on above 127, green and blue are dimmed. */
 esp_err_t expander_led(uint8_t red, uint8_t green, uint8_t blue);
-/* 1: power comes in through USB or the 5 V port, 0: from the battery only, -1:
- * no answer. */
-int expander_external(void);
 /* 1: a card is in the slot, 0: none, -1: no answer. */
 int expander_card(void);
 /* 1: the NFC reader answers (PaperMono), 0: it does not (PaperMono Lite). */

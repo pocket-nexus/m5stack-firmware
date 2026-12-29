@@ -3,9 +3,9 @@
  * Peripherals of the PaperMono factory application.
  *
  * One task on core 0 owns every slow device: it samples the accelerometer (20
- * ms, while a page asks for it), the clock (260 ms), the supply and the card
- * switch (1 s), and carries out the application's requests, which arrive
- * through a queue. The frame hook reads the keys and the time only.
+ * ms, while a page asks for it), the clock (260 ms) and the card switch (1 s),
+ * and carries out the application's requests, which arrive through a queue. The
+ * frame hook reads the keys and the time only.
  */
 #include "papermono_factory_plugin.h"
 
@@ -222,12 +222,8 @@ static void peripherals(void *arg) {
       imu_publish();
     if (sample % CLOCK_SAMPLES == 0)
       clock_publish();
-    if (sample % SLOW_SAMPLES == 0) {
+    if (sample % SLOW_SAMPLES == 0)
       (void)pocket_bridge_set_number("sdCard", expander_card());
-      const int external = expander_external();
-      if (external >= 0)
-        (void)pocket_bridge_set_bool("external", external != 0);
-    }
   }
 }
 
