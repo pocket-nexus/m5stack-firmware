@@ -50,7 +50,7 @@ function sky(): void {
 
 export function update(now: f64): void {
   sky();
-  const tired = night || (device.battery_level >= 0 && device.battery_level < 15 && !device.battery_external);
+  const tired = night || (device.battery_level >= 0 && device.battery_level < 15 && !device.external);
   if (input.tapped(CAT_X, SCENE_Y + CAT_Y, 128.0, 128.0)) {
     purrUntil = now + PURR_MS;
     purrStep = 0;

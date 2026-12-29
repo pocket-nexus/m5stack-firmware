@@ -32,6 +32,16 @@ static uint8_t bcd2dec(uint8_t v) {
 
 static uint8_t dec2bcd(int v) { return (uint8_t)(((v / 10) << 4) + (v % 10)); }
 
+/* The day register has one bit per day, bit 0 is Sunday. */
+static uint8_t wday2reg(int wday) { return (uint8_t)(1u << wday); }
+
+static int reg2wday(uint8_t v) {
+  int wday = 0;
+  while (wday < 6 && (v & (1u << wday)) == 0)
+    ++wday;
+  return wday;
+}
+
 static bool is_leap_year(int year) {
   return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
 }
@@ -102,7 +112,7 @@ static esp_err_t get_locked(struct tm *t) {
   t->tm_sec = bcd2dec(d[0] & 0x7F);
   t->tm_min = bcd2dec(d[1] & 0x7F);
   t->tm_hour = bcd2dec(d[2] & 0x3F); /* 24-hour clock only */
-  t->tm_wday = bcd2dec(d[3] & 0x7F);
+  t->tm_wday = reg2wday(d[3]);
   t->tm_mday = bcd2dec(d[4] & 0x3F);
   int month = bcd2dec(d[5] & 0x1F); /* 1..12 */
   t->tm_year = bcd2dec(d[6]) + 100;
@@ -130,7 +140,7 @@ static esp_err_t get_locked(struct tm *t) {
   t->tm_mon = month - 1;
 
   if (changed) {
-    const uint8_t date[4] = {dec2bcd(t->tm_wday), dec2bcd(t->tm_mday),
+    const uint8_t date[4] = {wday2reg(t->tm_wday), dec2bcd(t->tm_mday),
                              dec2bcd(month), dec2bcd((t->tm_year - 100) % 100)};
     ESP_RETURN_ON_ERROR(write_stopped(REG_WDAY, date, sizeof(date)), TAG,
                         "repair date");
@@ -169,7 +179,7 @@ esp_err_t papermono_rx8130_set(const struct tm *t) {
                           t->tm_wday < 7,
                       ESP_ERR_INVALID_ARG, TAG, "time out of range");
   const uint8_t d[7] = {dec2bcd(t->tm_sec),       dec2bcd(t->tm_min),
-                        dec2bcd(t->tm_hour),      dec2bcd(t->tm_wday),
+                        dec2bcd(t->tm_hour),      wday2reg(t->tm_wday),
                         dec2bcd(t->tm_mday),      dec2bcd(t->tm_mon + 1),
                         dec2bcd(t->tm_year - 100)};
   xSemaphoreTake(s_lock, portMAX_DELAY);

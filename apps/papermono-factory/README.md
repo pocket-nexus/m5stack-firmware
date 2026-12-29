@@ -3,7 +3,9 @@
 A factory firmware for the M5Stack PaperMono (C153) and PaperMono Lite
 (C153-Lite): a pocket magazine of nine pages for the 480 × 800 e-paper panel.
 Composes `@pocketjs/targets/m5stack-papermono` and the app-local plugin
-`native/papermono_factory` in JS mode (default) and in AOT mode.
+`native/papermono_factory` in JS mode (default) and in AOT mode. Flash the AOT
+build: on the board the JS build draws the pond at 3 to 6 frames a second
+([Measured](#measured)).
 
 This is a new design. It does not reproduce the screens of
 [M5PaperMono-UserDemo](https://github.com/m5stack/M5PaperMono-UserDemo), which
@@ -201,18 +203,22 @@ Fields the plugin publishes:
 | `seed` | number | `esp_random()` at boot |
 | `key1`, `key2` | bool | KEY1, KEY2 levels |
 | `rtcOk` | bool | The RX8130CE answers and its supply was not lost (flag VLF) |
-| `year`, `month`, `day`, `weekday`, `hour`, `minute`, `second` | number | RX8130CE, every 260 ms |
+| `year`, `month`, `day`, `hour`, `minute`, `second` | number | RX8130CE, every 260 ms; the application computes the weekday from the date |
 | `imuOk` | bool | The BMI270 started |
 | `accelX`, `accelY`, `accelZ` | number | BMI270 in g, every 20 ms while requested: +X right edge, +Y top edge, +Z out of the screen |
 | `micOn`, `micDb` | bool, number | Capture running; level of the last 512 samples at 16 kHz, dBFS |
 | `wifiScans`, `wifiNames`, `wifiRssi` | number, text, array | Finished scans; names separated by line feeds; dBm |
+| `external` | bool | Power comes in through USB or the 5 V port (PM1 register 0x04, bits 0 and 1), every second |
 | `sdCard` | number | 1: a card is in the slot, 0: none (detect switch, every second) |
 | `variant` | number | 1: NFC reader found, 0: not found |
 | `store` | array | Stored values, below, at boot |
 
-The target's drivers publish `battery_level`, `battery_voltageMv`,
-`battery_charging`, `battery_external` and `backlight_level`; its host
-publishes `pointerX`, `pointerY` and `pointerDown`.
+The target's drivers publish `battery_level`, `battery_voltageMv` and
+`backlight_level`; its host publishes `pointerX`, `pointerY` and `pointerDown`.
+The application does not use the driver's `battery_external` and
+`battery_charging`: PM1 register 0x04 has one bit per supply and reads 5 with
+USB and a battery, but the BSP in `@pocketjs/targets` `c77dfd5` takes values
+below 2 as external power, so both stay false beside a battery.
 
 | Request | Handled by | Action |
 | --- | --- | --- |
@@ -287,16 +293,16 @@ Not in the factory firmware: Pond, Labyrinth, Hourglass, Music Box, Anthology.
 
 ## Limits
 
-- **No device run yet.** See [Validation](#validation). The following depend on
-  the hardware and have not been checked on a board: the axes of the
-  accelerometer, the PDM slot and level of the microphone, the polarity of the
-  LED pins, light sleep with this plugin running, battery life, and how the
-  motion looks on the panel.
+- Not checked on the board yet: the signs of the accelerometer's axes, the
+  polarity of the LED pins, touch, battery life, and how the motion looks on
+  the panel.
 - The accelerometer's axes follow measurements on a C153-Lite published by
   [canardleteer/papermono-rs](https://github.com/canardleteer/papermono-rs).
   If the ball rolls the wrong way, the signs in `imu_publish()`
   (`native/papermono_factory/src/plugin.c`) change.
 - The hourglass stops when its page is closed.
+- After a light sleep the USB console stays silent until the port is opened
+  again, which resets the board. On USB the board does not sleep.
 - Characters outside ASCII in a network's name show as `*`.
 - The level of the microphone is relative to full scale, not a sound pressure
   level.
@@ -314,8 +320,8 @@ pins in `expander.c` come from
 ## Validation
 
 - `bun run pocket build --config apps/papermono-factory/pocket.host.config.ts`
-  with ESP-IDF 6.2: JS and AOT mode build. The application takes 5,643,696 bytes
-  (JS) and 4,576,160 bytes (AOT) of the 12 MB partition.
+  with ESP-IDF 6.2: JS and AOT mode build. The application takes 5,643,568 bytes
+  (JS) and 4,576,656 bytes (AOT) of the 12 MB partition.
 - Headless runs of the JS bundle in the PocketJS wasm core with a stand-in
   `globalThis.pocketDevice`: page order by keys, footer, swipe and contents;
   the requests of every page as it opens and closes; clock setting across a
@@ -326,4 +332,24 @@ pins in `expander.c` come from
   turned; every hole of the four tunes sounds once per pass; the calendar
   matches JavaScript's from 2024 to 2099; three known full and new moons.
 - Screenshots of all pages: `bun tools/screenshots.ts papermono`.
-- No device run.
+- Device runs on a PaperMono C153 (ESP32-S3 v0.2; the NFC reader answers) with
+  builds that log the bridge values and turn the pages by themselves: both modes
+  go through all nine pages without a reset or an error; the clock, the
+  accelerometer (0.99 g at rest), the microphone (−82 to −22 dBFS), the card
+  switch, the supply bits and the Wi-Fi scan deliver values. With the supply
+  reported as battery and a 6 s idle time the board slept to the minute five
+  times in a row, each time awake for 2.5 s with the new minute read.
+
+### Measured
+
+Frames a second on the C153, 30 Hz tick, with the frame profiler on:
+
+| Page | AOT | JS |
+| --- | --- | --- |
+| Pond, koi in motion | 15 | 3 to 6 |
+| Echo, scroll in motion | 10 to 13 | 12 to 14 |
+| Echo opens in | 0.2 s | 2.3 s |
+| Labyrinth at rest, Night Sky, Colophon | 30 | 28 to 30 |
+
+Free internal RAM in AOT mode is 160 KB, and 14 KB at the lowest, during the
+Wi-Fi scan.

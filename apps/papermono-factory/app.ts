@@ -301,9 +301,9 @@ function navigate(): boolean {
 
 function publishCover(now: f64): void {
   setIssue(`No. ${clock.dayOfYear(device.year, device.month, device.day)}`);
-  setDate(`${clock.weekdayName(device.weekday)}, ${clock.monthName(device.month)} ${device.day}`);
+  setDate(`${clock.weekdayName(clock.weekdayOf(device.year, device.month, device.day))}, ${clock.monthName(device.month)} ${device.day}`);
   setUnset(device.bridged && !device.rtcOk);
-  setBattery(device.battery_level < 0 ? "" : device.battery_charging ? `+${device.battery_level}%` : `${device.battery_level}%`);
+  setBattery(device.battery_level < 0 ? "" : device.charging() ? `+${device.battery_level}%` : `${device.battery_level}%`);
   setDigits([idiv(device.hour, 10), device.hour % 10, idiv(device.minute, 10), device.minute % 10]);
   setNight(cover.night);
   setOrbX(cover.orbX);
@@ -496,7 +496,7 @@ function rest(now: f64): void {
     wokeMs = now;
   }
   restMs = now;
-  const idle = device.bridged && !device.battery_external && now - input.lastMs > IDLE_MS && !busy(now);
+  const idle = device.bridged && !device.external && now - input.lastMs > IDLE_MS && !busy(now);
   if (!idle) {
     if (dark) {
       dark = false;

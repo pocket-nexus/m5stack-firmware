@@ -65,7 +65,7 @@ application README lists the factory screens it reproduces and every known
 difference from the factory firmware. The PaperMono application does not
 reproduce the screens of
 [M5PaperMono-UserDemo](https://github.com/m5stack/M5PaperMono-UserDemo); its
-README lists what each firmware has. It has not run on a board yet.
+README lists what each firmware has. The AOT image is recommended.
 
 ## Screenshots
 
@@ -303,7 +303,8 @@ via `package.json`.
   recommended.
 - CoreP4X: no Wi-Fi (the optional ESP32-C6 module is not driven; the window
   says so) and no USB host (the USB window reports it).
-- PaperMono: no NFC scan, LoRa, TF card files or NTP; no run on a board yet.
+- PaperMono: no NFC scan, LoRa, TF card files or NTP. The JS image draws moving
+  pages at a few frames a second; the AOT image is recommended.
 - PocketJS bakes fonts at a fixed set of sizes (10 to 54 px), so factory text
   at other sizes uses the nearest size or is drawn from the factory's glyph
   bitmaps ([docs/FONTS.md](docs/FONTS.md)).

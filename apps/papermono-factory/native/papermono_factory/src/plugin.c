@@ -3,9 +3,9 @@
  * Peripherals of the PaperMono factory application.
  *
  * One task on core 0 owns every slow device: it samples the accelerometer (20
- * ms, while a page asks for it), the clock (250 ms) and the card switch (1 s),
- * and carries out the application's requests, which arrive through a queue.
- * The frame hook reads the keys and the time only.
+ * ms, while a page asks for it), the clock (260 ms), the supply and the card
+ * switch (1 s), and carries out the application's requests, which arrive
+ * through a queue. The frame hook reads the keys and the time only.
  */
 #include "papermono_factory_plugin.h"
 
@@ -31,7 +31,7 @@ static const char *TAG = "papermono_factory";
 #define STORE_SLOTS 8
 #define SAMPLE_MS 20
 #define CLOCK_SAMPLES 13 /* 260 ms */
-#define CARD_SAMPLES 50  /* 1 s */
+#define SLOW_SAMPLES 50  /* 1 s */
 /* BMI270 at +-4 g. */
 #define COUNTS_PER_G 8192.0
 
@@ -93,7 +93,6 @@ static void clock_publish(void) {
   (void)pocket_bridge_set_number("year", now.tm_year + 1900);
   (void)pocket_bridge_set_number("month", now.tm_mon + 1);
   (void)pocket_bridge_set_number("day", now.tm_mday);
-  (void)pocket_bridge_set_number("weekday", now.tm_wday);
   (void)pocket_bridge_set_number("hour", now.tm_hour);
   (void)pocket_bridge_set_number("minute", now.tm_min);
   (void)pocket_bridge_set_number("second", now.tm_sec);
@@ -223,8 +222,12 @@ static void peripherals(void *arg) {
       imu_publish();
     if (sample % CLOCK_SAMPLES == 0)
       clock_publish();
-    if (sample % CARD_SAMPLES == 0)
+    if (sample % SLOW_SAMPLES == 0) {
       (void)pocket_bridge_set_number("sdCard", expander_card());
+      const int external = expander_external();
+      if (external >= 0)
+        (void)pocket_bridge_set_bool("external", external != 0);
+    }
   }
 }
 
