@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@pocketjs/framework": "workspace:*",
-    "@pocketjs/targets": "github:pocket-nexus/pocket-targets#c77dfd5625473df366336e33474959bf79e209d3",
+    "@pocketjs/targets": "github:pocket-nexus/pocket-targets#79761980704ca597338a4943f468447162fc9330",
     "solid-js": "1.9.14"
   },
   "devDependencies": {

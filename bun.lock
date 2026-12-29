@@ -6,7 +6,7 @@
       "name": "m5stack-firmware",
       "dependencies": {
         "@pocketjs/framework": "workspace:*",
-        "@pocketjs/targets": "github:pocket-nexus/pocket-targets#c77dfd5625473df366336e33474959bf79e209d3",
+        "@pocketjs/targets": "github:pocket-nexus/pocket-targets#79761980704ca597338a4943f468447162fc9330",
         "solid-js": "1.9.14",
       },
       "devDependencies": {
@@ -277,7 +277,7 @@
 
     "@pocketjs/framework": ["@pocketjs/framework@workspace:third_party/pocketjs"],
 
-    "@pocketjs/targets": ["@pocketjs/targets@github:pocket-nexus/pocket-targets#c77dfd5", { "peerDependencies": { "@pocketjs/framework": ">=0.18.0" }, "optionalPeers": ["@pocketjs/framework"], "bin": { "pocket-targets-sync": "tools/sync.ts" } }, "pocket-nexus-pocket-targets-c77dfd5", "sha512-5tIzJuxaS1/k10hsG5w/1Dh2/HYiE+7B/A/oWZHEqZwLU/Lq7VwKTg4r4AC/joyPgtYgCJydQlQJEPk0gJiGrg=="],
+    "@pocketjs/targets": ["@pocketjs/targets@github:pocket-nexus/pocket-targets#7976198", { "peerDependencies": { "@pocketjs/framework": ">=0.18.0" }, "optionalPeers": ["@pocketjs/framework"], "bin": { "pocket-targets-sync": "tools/sync.ts" } }, "pocket-nexus-pocket-targets-7976198", "sha512-l6ME4FCkp4hbQVDN12pZwmiDURKh1xNVKVvw/5LFnWic7d7+LHZGqp5Ad4/wSpQSJE99Vl3Z0omHuMOgh8r9kg=="],
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.1.1", "", {}, "sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA=="],
 
