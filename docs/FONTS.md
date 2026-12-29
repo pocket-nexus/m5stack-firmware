@@ -4,9 +4,9 @@
 `app.fonts` in its `pocket.host.config.ts`. `tools/pocket compile` bakes the
 font atlases from those faces in JS mode and in AOT mode. The applications use
 the built-in slot table of the pinned PocketJS (10, 12, 14, 16, 18, 20, 24, 36
-and 54 logical px); `app.fonts.slots` binds further sizes in both modes, and
-the factories draw large digits as images, which take less flash than an
-atlas ([sizes outside the table](#sizes-outside-the-table)).**
+and 54 logical px); `app.fonts.slots` binds further sizes in both modes (the
+PaperMono does), and large digits are drawn as images, which take less flash
+than an atlas ([sizes outside the table](#sizes-outside-the-table)).**
 
 Without `app.fonts` PocketJS bakes Inter Regular, Inter Bold and JetBrains
 Mono Regular (`third_party/pocketjs/assets/fonts/`).
@@ -68,6 +68,7 @@ export default defineHostConfig({
 | Tab5 | Montserrat (LVGL) 16 to 36 physical px | `regular`/`bold` Montserrat; raster density 2, so a factory size of N physical px is the `N/2` logical px slot |
 | StickS3 (demos, no factory font) | — | `regular` Montserrat Medium, `bold` Montserrat SemiBold |
 | CoreP4X | Montserrat (LVGL) 10 to 44 px | `regular` Montserrat Medium, `bold` Montserrat SemiBold; the 28 and 44 px texts use the 24 and 36 px slots (`apps/corep4x-factory/README.md`) |
+| PaperMono (own design, no factory font) | — | `regular` Paper Mono Regular, `bold` Paper Mono Bold, face `display` Abril Fatface at 26 and 40 px in slots 25 and 24 (`apps/papermono-factory/README.md`) |
 | AtomS3 | M5GFX bitmap fonts: efont 12/14/16/24 px and 16 px bold (`efontCN_*`, `efontCN_16_b`), GLCD `Font0` 6×8 | Pixel-outline TrueType converted from M5GFX's efont data: `regular` efont 16, `bold` efont 16 bold, `mono` efont 12; the 14 and 24 px strings are images (`apps/atoms3-factory/README.md`) |
 
 ## Licensing
@@ -82,6 +83,8 @@ README lists each face with its version or commit, source URL and licence.
 | Montserrat | SIL OFL 1.1 | `github.com/JulietaUla/Montserrat` (`fonts/ttf/`) |
 | Maple Mono | SIL OFL 1.1 | `github.com/subframe7536/maple-font` (release asset `MapleMono-TTF.zip`) |
 | Commissioner | SIL OFL 1.1 | `github.com/kosbarts/Commissioner` (`fonts/ttf/`) |
+| Paper Mono | SIL OFL 1.1 | `github.com/paper-design/paper-mono` |
+| Abril Fatface | SIL OFL 1.1 | `github.com/google/fonts` (`ofl/abrilfatface/`) |
 | Inter, JetBrains Mono | SIL OFL 1.1 | in the submodule, not copied |
 
 - OFL 1.1 and Apache 2.0 permit redistribution with software and embedding in
@@ -191,9 +194,10 @@ as in v0.17.0.
 ### Sizes outside the table
 
 An application slot carries the 95 ASCII glyphs every atlas holds, at the
-cell of the widest one ([budgets](#budgets)). No application in this
-repository declares `app.fonts.slots`: the factories show digits at these
-sizes and draw them as images, which is the smaller set:
+cell of the widest one ([budgets](#budgets)). The PaperMono binds two, for
+titles and names in Abril Fatface: 40 px takes 226,660 B (102 glyphs, cell
+41×54) and 26 px takes 99,976 B (cell 27×36). The StopWatch shows only digits at
+these sizes and draws them as images, which is the smaller set:
 
 | Text | Image set | Pixels | RGBA8888 | RGBA4444 |
 | --- | --- | --- | --- | --- |

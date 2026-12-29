@@ -6,13 +6,14 @@ English | [简体中文](README.zh-CN.md)
 [![Release](https://img.shields.io/github/v/release/pocket-nexus/m5stack-firmware)](https://github.com/pocket-nexus/m5stack-firmware/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Firmware applications for five M5Stack boards built with
+Firmware applications for six M5Stack boards built with
 [PocketJS](https://github.com/pocket-nexus/pocketjs) and
 [`@pocketjs/targets`](https://github.com/pocket-nexus/pocket-targets).
 The Tab5, StopWatch, CoreP4X and AtomS3 applications recreate each board's
 factory demo; the StickS3 application runs seven demos of the board's sensors,
-keys and audio. Each application is one set of Solid TSX views and TypeScript
-models that builds in two modes:
+keys and audio; the PaperMono application is a factory firmware of its own
+design. Each application is one set of Solid TSX views and TypeScript models
+that builds in two modes:
 
 - **JS mode** (default): the application compiles to a bundle (`.pkb`) and runs
   in the QuickJS guest on the device.
@@ -45,6 +46,7 @@ models that builds in two modes:
 | StopWatch (C152) | `@pocketjs/targets/m5stack-stopwatch` | ESP32-S3, 8 MB PSRAM, 16 MB flash | 1.75" 466×466 round AMOLED, touch | [Factory demo](apps/stopwatch-factory/README.md): launcher and the nine applications it opens | JS, AOT |
 | StickS3 (K150) | `@pocketjs/targets/m5stack-sticks3` | ESP32-S3, 8 MB PSRAM, 8 MB flash | 1.14" 135×240 IPS | [Board demos](apps/sticks3-demos/README.md): marble maze, dice, reaction timer, snake, spirit level, sound meter, metronome | JS, AOT |
 | CoreP4X (C157) | `@pocketjs/targets/m5stack-corep4x` | ESP32-P4 (chip revision 3), 32 MB PSRAM, 16 MB flash | 2.64" 480×480 MIPI-DSI, touch | [Factory demo](apps/corep4x-factory/README.md): startup, info and function screens, 14 function windows | JS, AOT |
+| PaperMono (C153), PaperMono Lite (C153-Lite) | `@pocketjs/targets/m5stack-papermono` | ESP32-S3, 8 MB PSRAM, 16 MB flash | 3.97" 480×800 e-paper, 16 grays, touch | [Pocket magazine](apps/papermono-factory/README.md): cover with clock, koi pond, labyrinth, hourglass, music box, sound scroll, poems, Wi-Fi sky, colophon | JS, AOT |
 | AtomS3, AtomS3R | `@pocketjs/targets/m5stack-atoms3` | ESP32-S3, no PSRAM, 8 MB flash (AtomS3R: 8 MB PSRAM, unused) | 0.85" 128×128 IPS | [Factory demo](apps/atoms3-factory/README.md): Wi-Fi, I2C, UART, PWM, ADC, IR and IMU functions | AOT only |
 
 JS mode is the default for every board except the AtomS3. With 512 KB of
@@ -60,7 +62,10 @@ The factory demos are recreated from M5Stack's sources:
 [M5CoreP4X-UserDemo](https://github.com/m5stack/M5CoreP4X-UserDemo) and
 [M5AtomS3-UserDemo](https://github.com/m5stack/M5AtomS3-UserDemo). Each
 application README lists the factory screens it reproduces and every known
-difference from the factory firmware.
+difference from the factory firmware. The PaperMono application does not
+reproduce the screens of
+[M5PaperMono-UserDemo](https://github.com/m5stack/M5PaperMono-UserDemo); its
+README lists what each firmware has. It has not run on a board yet.
 
 ## Screenshots
 
@@ -95,6 +100,14 @@ board](#preview-without-a-board)).
 | :---: | :---: | :---: | :---: | :---: |
 | <img src="docs/images/corep4x-function.png" alt="CoreP4X function screen" width="200"> | <img src="docs/images/corep4x-power.png" alt="POWER window" width="200"> | <img src="docs/images/corep4x-timer.png" alt="TIMER window" width="200"> | <img src="docs/images/corep4x-music.png" alt="MUSIC window" width="200"> | <img src="docs/images/corep4x-ir.png" alt="IR TX/RX window" width="200"> |
 
+### PaperMono
+
+| Cover | Cover at night | Pond | Labyrinth | Hourglass |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/images/papermono-cover.png" alt="PaperMono cover by day" width="160"> | <img src="docs/images/papermono-cover-night.png" alt="PaperMono cover at night" width="160"> | <img src="docs/images/papermono-pond.png" alt="Koi pond" width="160"> | <img src="docs/images/papermono-labyrinth.png" alt="Tilt labyrinth" width="160"> | <img src="docs/images/papermono-hourglass.png" alt="Hourglass timer" width="160"> |
+| **Music Box** | **Echo** | **Anthology** | **Night Sky** | **Colophon** |
+| <img src="docs/images/papermono-music-box.png" alt="Music box with punched strip" width="160"> | <img src="docs/images/papermono-echo.png" alt="Hand scroll painted by sound" width="160"> | <img src="docs/images/papermono-anthology-moon.png" alt="Poem by Li Bai under a lamp" width="160"> | <img src="docs/images/papermono-night-sky.png" alt="Wi-Fi networks as stars" width="160"> | <img src="docs/images/papermono-colophon.png" alt="Live board values and switches" width="160"> |
+
 ### AtomS3
 
 | Menu | Wi-Fi scan | I2C scan | UART monitor | PWM | IMU |
@@ -115,7 +128,7 @@ PocketJS Rust core and use the same `@pocketjs/targets` board BSPs.
 | Board values and requests (`device.ts`) | `main.tsx` connects `globalThis.pocketDevice` via `@pocketjs/targets/bridge` | The generated AOT workspace writes the `device.ts` fields through generated accessors |
 | Touch | The framework's tap recognizer | The host turns a contact into a press of the focusable view under it; no gesture or scroll events |
 | Images | In the bundle's asset pack | Baked into flash; decoded on first draw (`"in-place"`) or copied to the heap at start (`"preload"`) |
-| Memory | QuickJS heap, from PSRAM on the boards that have it (StickS3 4 MiB, StopWatch 6 MiB, CoreP4X 16 MiB, Tab5 24 MiB limits) | No QuickJS heap; runs without PSRAM |
+| Memory | QuickJS heap, from PSRAM on the boards that have it (StickS3 and PaperMono 4 MiB, StopWatch 6 MiB, CoreP4X 16 MiB, Tab5 24 MiB limits) | No QuickJS heap; runs without PSRAM |
 | Build | `pocket build` compiles the bundle and builds ESP-IDF + `pocket_runtime` | `POCKET_MODE=aot pocket build` generates Rust + Cargo workspace and builds ESP-IDF |
 | Runs in the PocketJS simulator and browser host | Yes, the same bundle | No; preview the JS build of the same sources |
 
@@ -193,12 +206,13 @@ bun install                 # installs @pocketjs/targets, solid-js and git hooks
 | StopWatch | `apps/stopwatch-factory/pocket.host.config.ts` | `esp32s3` | JS, AOT |
 | StickS3 | `apps/sticks3-demos/pocket.host.config.ts` | `esp32s3` | JS, AOT |
 | CoreP4X | `apps/corep4x-factory/pocket.host.config.ts` | `esp32p4` | JS, AOT |
+| PaperMono, PaperMono Lite | `apps/papermono-factory/pocket.host.config.ts` | `esp32s3` | JS, AOT |
 | AtomS3 / AtomS3R | `apps/atoms3-factory/pocket.host.config.ts` | `esp32s3` | AOT only |
 
 Build a merged flash image (written to `.pocket-build/<run>/<output>.bin`):
 
 ```sh
-# JS mode (default for Tab5, StopWatch, StickS3, CoreP4X)
+# JS mode (default for Tab5, StopWatch, StickS3, CoreP4X, PaperMono)
 bun run pocket build --config apps/tab5-factory/pocket.host.config.ts --out .pocket-build/tab5-js
 
 # AOT mode (first build the wasm layout oracle once per submodule checkout)
@@ -228,7 +242,7 @@ the screenshots above:
 
 ```sh
 (cd third_party/pocketjs && bun tools/wasm.ts)   # once: builds the wasm core
-bun tools/screenshots.ts                         # all boards, or: tab5 stopwatch sticks3 atoms3 corep4x
+bun tools/screenshots.ts                         # all boards, or: tab5 stopwatch sticks3 atoms3 corep4x papermono
 ```
 
 The tool compiles each application into `.pocket-build/screenshots/`, drives
@@ -241,7 +255,7 @@ host's `globalThis.pocketDevice` delivers the key and sensor values the tour set
 ```text
 apps/<app>/                    TSX views, TS models, device.ts, fonts, images
   ├─ pocket.host.config.ts     selects @pocketjs/targets/<board>.compose(...)
-  └─ native/<plugin>/          optional product-local ESP-IDF component (Tab5, StopWatch, CoreP4X)
+  └─ native/<plugin>/          optional product-local ESP-IDF component (Tab5, StopWatch, CoreP4X, PaperMono)
         │
         ▼  bun run pocket build
 @pocketjs/targets              stages ESP-IDF project, autolink hooks, AOT workspace
@@ -266,7 +280,7 @@ third_party/pocketjs/          compiler, MicroTS, Rust UI core, ESP-IDF display/
 ## Repository layout
 
 ```text
-apps/                     the five applications (TSX/TS, fonts, images, optional native/ plugins)
+apps/                     the six applications (TSX/TS, fonts, images, optional native/ plugins)
 third_party/pocketjs/     PocketJS (git submodule)
 tests/fonts/              per-app font check (check.ts, default-fixture/) and atlas-cost.ts
 tools/                    Pocket CLI launcher, formatter, screenshots, frame profiler
@@ -289,6 +303,7 @@ via `package.json`.
   recommended.
 - CoreP4X: no Wi-Fi (the optional ESP32-C6 module is not driven; the window
   says so) and no USB host (the USB window reports it).
+- PaperMono: no NFC scan, LoRa, TF card files or NTP; no run on a board yet.
 - PocketJS bakes fonts at a fixed set of sizes (10 to 54 px), so factory text
   at other sizes uses the nearest size or is drawn from the factory's glyph
   bitmaps ([docs/FONTS.md](docs/FONTS.md)).
@@ -327,5 +342,5 @@ engineering conventions; the main points:
 [MIT](LICENSE). Files derived from M5Stack, Espressif and Bosch Sensortec
 sources keep their original copyright and license (MIT, Apache-2.0,
 BSD-2-Clause, BSD-3-Clause). The fonts carry their own licenses next to them in
-`apps/<app>/fonts/`: Montserrat, Maple Mono and Commissioner (SIL Open Font
-License 1.1) and efont (BSD-style).
+`apps/<app>/fonts/`: Montserrat, Maple Mono, Commissioner, Paper Mono and
+Abril Fatface (SIL Open Font License 1.1) and efont (BSD-style).

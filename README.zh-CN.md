@@ -6,12 +6,12 @@
 [![Release](https://img.shields.io/github/v/release/pocket-nexus/m5stack-firmware)](https://github.com/pocket-nexus/m5stack-firmware/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-五块 M5Stack 开发板的固件应用，基于
+六块 M5Stack 开发板的固件应用，基于
 [PocketJS](https://github.com/pocket-nexus/pocketjs) 与
 [`@pocketjs/targets`](https://github.com/pocket-nexus/pocket-targets) 构建。
 Tab5、StopWatch、CoreP4X 和 AtomS3 复刻了各自的出厂演示；StickS3 运行七个用到板上
-传感器、按键与音频的演示。每个应用是一套 Solid TSX 视图加 TypeScript 模型，支持两种
-构建模式：
+传感器、按键与音频的演示；PaperMono 是一套重新设计的出厂固件。每个应用是一套
+Solid TSX 视图加 TypeScript 模型，支持两种构建模式：
 
 - **JS 模式**（默认）：应用编译为 bundle（`.pkb`），在设备的 QuickJS guest 中运行。
 - **AOT 模式**：[MicroTS](https://github.com/pocket-nexus/pocketjs/tree/main/microts)
@@ -42,6 +42,7 @@ Tab5、StopWatch、CoreP4X 和 AtomS3 复刻了各自的出厂演示；StickS3 �
 | StopWatch（C152） | `@pocketjs/targets/m5stack-stopwatch` | ESP32-S3，8 MB PSRAM，16 MB flash | 1.75 英寸 466×466 圆形 AMOLED，触摸 | [出厂演示](apps/stopwatch-factory/README.md)：启动器及其打开的九个应用 | JS、AOT |
 | StickS3（K150） | `@pocketjs/targets/m5stack-sticks3` | ESP32-S3，8 MB PSRAM，8 MB flash | 1.14 英寸 135×240 IPS | [板载功能演示](apps/sticks3-demos/README.md)：弹珠迷宫、骰子、反应计时、贪吃蛇、水平仪、声音计、节拍器 | JS、AOT |
 | CoreP4X（C157） | `@pocketjs/targets/m5stack-corep4x` | ESP32-P4（芯片版本 3），32 MB PSRAM，16 MB flash | 2.64 英寸 480×480 MIPI-DSI，触摸 | [出厂演示](apps/corep4x-factory/README.md)：启动、信息和功能三屏，14 个功能窗口 | JS、AOT |
+| PaperMono（C153）、PaperMono Lite（C153-Lite） | `@pocketjs/targets/m5stack-papermono` | ESP32-S3，8 MB PSRAM，16 MB flash | 3.97 英寸 480×800 电子纸，16 级灰度，触摸 | [口袋杂志](apps/papermono-factory/README.md)：带时钟的封面、锦鲤池塘、迷宫、沙漏、音乐盒、声音长卷、诗选、Wi-Fi 星空、版权页 | JS、AOT |
 | AtomS3、AtomS3R | `@pocketjs/targets/m5stack-atoms3` | ESP32-S3，无 PSRAM，8 MB flash（AtomS3R：8 MB PSRAM，未使用） | 0.85 英寸 128×128 IPS | [出厂演示](apps/atoms3-factory/README.md)：Wi-Fi、I2C、UART、PWM、ADC、红外和 IMU 功能 | 仅 AOT |
 
 除 AtomS3 外，所有开发板默认使用 JS 模式。AtomS3 只有 512 KB SRAM、无 PSRAM，
@@ -54,7 +55,9 @@ IMU。使用 ST7735S 屏幕的 AtomS3R 不在支持范围内。
 [M5StopWatch-UserDemo](https://github.com/m5stack/M5StopWatch-UserDemo)、
 [M5CoreP4X-UserDemo](https://github.com/m5stack/M5CoreP4X-UserDemo) 和
 [M5AtomS3-UserDemo](https://github.com/m5stack/M5AtomS3-UserDemo)。每个应用的
-README 列出了它复刻的出厂界面，以及与出厂固件的全部已知差异。
+README 列出了它复刻的出厂界面，以及与出厂固件的全部已知差异。PaperMono 应用不复刻
+[M5PaperMono-UserDemo](https://github.com/m5stack/M5PaperMono-UserDemo) 的界面，
+其 README 对照列出了两者各有的功能；它尚未在真机上运行过。
 
 ## 应用截图
 
@@ -88,6 +91,14 @@ README 列出了它复刻的出厂界面，以及与出厂固件的全部已知�
 | :---: | :---: | :---: | :---: | :---: |
 | <img src="docs/images/corep4x-function.png" alt="CoreP4X 功能屏" width="200"> | <img src="docs/images/corep4x-power.png" alt="POWER 窗口" width="200"> | <img src="docs/images/corep4x-timer.png" alt="TIMER 窗口" width="200"> | <img src="docs/images/corep4x-music.png" alt="MUSIC 窗口" width="200"> | <img src="docs/images/corep4x-ir.png" alt="IR TX/RX 窗口" width="200"> |
 
+### PaperMono
+
+| 封面 | 夜间封面 | 池塘 | 迷宫 | 沙漏 |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/images/papermono-cover.png" alt="PaperMono 日间封面" width="160"> | <img src="docs/images/papermono-cover-night.png" alt="PaperMono 夜间封面" width="160"> | <img src="docs/images/papermono-pond.png" alt="锦鲤池塘" width="160"> | <img src="docs/images/papermono-labyrinth.png" alt="倾斜迷宫" width="160"> | <img src="docs/images/papermono-hourglass.png" alt="沙漏计时器" width="160"> |
+| **音乐盒** | **回声** | **诗选** | **星空** | **版权页** |
+| <img src="docs/images/papermono-music-box.png" alt="打孔纸带音乐盒" width="160"> | <img src="docs/images/papermono-echo.png" alt="由声音绘制的长卷" width="160"> | <img src="docs/images/papermono-anthology-moon.png" alt="灯下的李白《静夜思》" width="160"> | <img src="docs/images/papermono-night-sky.png" alt="以星星表示的 Wi-Fi 网络" width="160"> | <img src="docs/images/papermono-colophon.png" alt="板上实时数值与开关" width="160"> |
+
 ### AtomS3
 
 | 菜单 | Wi-Fi 扫描 | I2C 扫描 | UART 监视 | PWM | IMU |
@@ -107,7 +118,7 @@ README 列出了它复刻的出厂界面，以及与出厂固件的全部已知�
 | 板级数值与请求（`device.ts`） | `main.tsx` 通过 `@pocketjs/targets/bridge` 接入 `globalThis.pocketDevice` | 自动生成的 AOT 工作区通过生成访问器写入 `device.ts` 字段 |
 | 触摸 | 由框架的点击识别器处理 | host 把一次接触转换为对其下方可聚焦视图的按压；无手势和滚动事件 |
 | 图片 | 位于 bundle 的资源包中 | 烘焙进 flash；按应用配置在首次绘制时解码（`"in-place"`）或在启动时复制到堆中（`"preload"`） |
-| 内存 | QuickJS 堆，有 PSRAM 的开发板从 PSRAM 分配（上限：StickS3 4 MiB、StopWatch 6 MiB、CoreP4X 16 MiB、Tab5 24 MiB） | 无 QuickJS 堆；无需 PSRAM |
+| 内存 | QuickJS 堆，有 PSRAM 的开发板从 PSRAM 分配（上限：StickS3 与 PaperMono 4 MiB、StopWatch 6 MiB、CoreP4X 16 MiB、Tab5 24 MiB） | 无 QuickJS 堆；无需 PSRAM |
 | 构建 | `pocket build` 编译 bundle 并调用 ESP-IDF 与 `pocket_runtime` 构建 | `POCKET_MODE=aot pocket build` 生成 Rust 与 Cargo 工作区并调用 ESP-IDF 构建 |
 | 能否在 PocketJS 模拟器和浏览器 host 中运行 | 能，使用同一个 bundle | 不能；可预览同一份源码的 JS 构建 |
 
@@ -180,12 +191,13 @@ bun install                 # 安装 @pocketjs/targets、solid-js 与 git hooks
 | StopWatch | `apps/stopwatch-factory/pocket.host.config.ts` | `esp32s3` | JS、AOT |
 | StickS3 | `apps/sticks3-demos/pocket.host.config.ts` | `esp32s3` | JS、AOT |
 | CoreP4X | `apps/corep4x-factory/pocket.host.config.ts` | `esp32p4` | JS、AOT |
+| PaperMono、PaperMono Lite | `apps/papermono-factory/pocket.host.config.ts` | `esp32s3` | JS、AOT |
 | AtomS3 / AtomS3R | `apps/atoms3-factory/pocket.host.config.ts` | `esp32s3` | 仅 AOT |
 
 构建合并后的 flash 镜像（产物位于 `.pocket-build/<run>/<output>.bin`）：
 
 ```sh
-# JS 模式（Tab5、StopWatch、StickS3、CoreP4X 默认）
+# JS 模式（Tab5、StopWatch、StickS3、CoreP4X、PaperMono 默认）
 bun run pocket build --config apps/tab5-factory/pocket.host.config.ts --out .pocket-build/tab5-js
 
 # AOT 模式（每个子模块版本首次构建前需生成 wasm 布局 oracle）
@@ -214,7 +226,7 @@ JS bundle 可以在 PocketJS 模拟器（wasm 核心）中运行，上面的截�
 
 ```sh
 (cd third_party/pocketjs && bun tools/wasm.ts)   # 只需一次：构建 wasm 核心
-bun tools/screenshots.ts                         # 全部开发板，或指定：tab5 stopwatch sticks3 atoms3 corep4x
+bun tools/screenshots.ts                         # 全部开发板，或指定：tab5 stopwatch sticks3 atoms3 corep4x papermono
 ```
 
 该工具把每个应用编译到 `.pocket-build/screenshots/`，按预设流程操作界面，
@@ -226,7 +238,7 @@ bun tools/screenshots.ts                         # 全部开发板，或指定�
 ```text
 apps/<app>/                    TSX 视图、TS 模型、device.ts、字体、图片
   ├─ pocket.host.config.ts     组合 @pocketjs/targets/<board>.compose(...)
-  └─ native/<plugin>/          可选的应用专属 ESP-IDF 组件（Tab5、StopWatch、CoreP4X）
+  └─ native/<plugin>/          可选的应用专属 ESP-IDF 组件（Tab5、StopWatch、CoreP4X、PaperMono）
         │
         ▼  bun run pocket build
 @pocketjs/targets              生成 ESP-IDF 工程、autolink 钩子、AOT 工作区
@@ -249,7 +261,7 @@ third_party/pocketjs/          编译器、MicroTS、Rust UI 核心、ESP-IDF �
 ## 仓库结构
 
 ```text
-apps/                     五个应用（TSX/TS 源码、字体、图片、可选 native/ 插件）
+apps/                     六个应用（TSX/TS 源码、字体、图片、可选 native/ 插件）
 third_party/pocketjs/     PocketJS（git 子模块）
 tests/fonts/              每应用字体检查（check.ts、default-fixture/）与图集预算脚本
 tools/                    Pocket CLI 启动脚本、格式化、截图、帧剖析工具
@@ -271,6 +283,7 @@ docs/                     参考文档与模拟器截图
   建议使用。
 - CoreP4X：不驱动 Wi-Fi（可选的 ESP32-C6 模块，窗口中会说明）和 USB host（USB
   窗口会提示）。
+- PaperMono：没有 NFC 扫描、LoRa、TF 卡文件浏览和 NTP；尚未在真机上运行过。
 - PocketJS 只在一组固定字号（10 到 54 px）上烘焙字体，因此出厂固件中其他字号的
   文字改用最接近的字号，或用出厂固件的字形位图绘制（[docs/FONTS.md](docs/FONTS.md)）。
 
@@ -306,5 +319,5 @@ docs/                     参考文档与模拟器截图
 
 [MIT](LICENSE)。取自 M5Stack、乐鑫和 Bosch Sensortec 源码的文件保留其原有的
 版权与许可证（MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause）。字体的许可证放在
-各自的 `apps/<app>/fonts/` 目录中：Montserrat、Maple Mono 和 Commissioner
-（SIL Open Font License 1.1），以及 efont（BSD 风格）。
+各自的 `apps/<app>/fonts/` 目录中：Montserrat、Maple Mono、Commissioner、
+Paper Mono 和 Abril Fatface（SIL Open Font License 1.1），以及 efont（BSD 风格）。

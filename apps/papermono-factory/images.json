@@ -1,0 +1,113 @@
+{
+  "art/bird.png": {
+    "format": "indexed8"
+  },
+  "art/cat-happy.png": {
+    "format": "indexed8"
+  },
+  "art/cat-sit.png": {
+    "format": "indexed8"
+  },
+  "art/cat-sleep.png": {
+    "format": "indexed8"
+  },
+  "art/dandelion.png": {
+    "format": "indexed8"
+  },
+  "art/digit-0.png": {
+    "format": "indexed8"
+  },
+  "art/digit-1.png": {
+    "format": "indexed8"
+  },
+  "art/digit-2.png": {
+    "format": "indexed8"
+  },
+  "art/digit-3.png": {
+    "format": "indexed8"
+  },
+  "art/digit-4.png": {
+    "format": "indexed8"
+  },
+  "art/digit-5.png": {
+    "format": "indexed8"
+  },
+  "art/digit-6.png": {
+    "format": "indexed8"
+  },
+  "art/digit-7.png": {
+    "format": "indexed8"
+  },
+  "art/digit-8.png": {
+    "format": "indexed8"
+  },
+  "art/digit-9.png": {
+    "format": "indexed8"
+  },
+  "art/farewell.png": {
+    "format": "indexed8"
+  },
+  "art/frog.png": {
+    "format": "indexed8"
+  },
+  "art/glass.png": {
+    "format": "indexed8"
+  },
+  "art/hills-day.png": {
+    "format": "indexed8"
+  },
+  "art/hills-night.png": {
+    "format": "indexed8"
+  },
+  "art/lamp.png": {
+    "format": "indexed8"
+  },
+  "art/masthead.png": {
+    "format": "indexed8"
+  },
+  "art/moon-0.png": {
+    "format": "indexed8"
+  },
+  "art/moon-1.png": {
+    "format": "indexed8"
+  },
+  "art/moon-2.png": {
+    "format": "indexed8"
+  },
+  "art/moon-3.png": {
+    "format": "indexed8"
+  },
+  "art/moon-4.png": {
+    "format": "indexed8"
+  },
+  "art/moon-5.png": {
+    "format": "indexed8"
+  },
+  "art/moon-6.png": {
+    "format": "indexed8"
+  },
+  "art/moon-7.png": {
+    "format": "indexed8"
+  },
+  "art/pad-large.png": {
+    "format": "indexed8"
+  },
+  "art/pad-small.png": {
+    "format": "indexed8"
+  },
+  "art/poem-deer.png": {
+    "format": "indexed8"
+  },
+  "art/poem-moon.png": {
+    "format": "indexed8"
+  },
+  "art/reeds.png": {
+    "format": "indexed8"
+  },
+  "art/seal.png": {
+    "format": "indexed8"
+  },
+  "art/sun.png": {
+    "format": "indexed8"
+  }
+}
